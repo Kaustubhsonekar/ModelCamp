@@ -1,12 +1,14 @@
-<p align="center"><img src="web/assets/logo.png" width="88" alt=""></p>
+<p align="center">
+  <a href="https://kaustubhsonekar.github.io/ModelCamp/"><img src="web/assets/readme-header.png" alt="Train your own AI with ModelCamp. Explore 18 lessons, edit a dataset, and plan a run in the browser demo. Install locally for GPU training and live chat." width="100%"></a>
+</p>
 
 # ModelCamp
 
 Learn to fine-tune a language model on your Windows PC. Start with a few examples, train a small adapter, then ask the original and trained models the same question side by side.
 
-**[Open the interactive demo](https://kaustubhsonekar.github.io/ModelCamp/)** · [First-run guide](docs/GUIDE.md) · [Model catalog](#model-catalog) · [Command reference](#command-reference) · [Contributing](CONTRIBUTING.md)
+**[Start learning](https://kaustubhsonekar.github.io/ModelCamp/)** · **[Plan a run](https://kaustubhsonekar.github.io/ModelCamp/#train)** · [First-run guide](docs/GUIDE.md) · [Model catalog](#model-catalog) · [Command reference](#command-reference) · [Contributing](CONTRIBUTING.md)
 
-Try all 18 lessons, edit and export datasets, [plan a training run](https://kaustubhsonekar.github.io/ModelCamp/#train), and browse [sample answers](https://kaustubhsonekar.github.io/ModelCamp/#playground) on GitHub Pages. Your edits and notes stay in the browser. Install ModelCamp locally to train adapters and generate live replies.
+In the browser demo, explore 18 lessons, edit and export datasets, and browse [sample answers](https://kaustubhsonekar.github.io/ModelCamp/#playground). Your edits and notes stay in the browser. Install ModelCamp locally for GPU training and live chat.
 
 ## What you can do
 
