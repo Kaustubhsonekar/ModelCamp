@@ -1,12 +1,12 @@
 <p align="center">
-  <a href="https://kaustubhsonekar.github.io/ModelCamp/"><img src="web/assets/readme-header.png" alt="Train your own AI with ModelCamp. Explore 18 lessons, edit a dataset, and plan a run in the browser demo. Install locally for GPU training and live chat." width="100%"></a>
+  <a href="https://kaustubhsonekar.github.io/ModelCamp/#lesson/1/1"><img src="web/assets/readme-learn.png" alt="Start learning" width="22.632%"></a><a href="https://kaustubhsonekar.github.io/ModelCamp/#train"><img src="web/assets/readme-plan.png" alt="Plan a run" width="11.557%"></a><a href="https://kaustubhsonekar.github.io/ModelCamp/"><img src="web/assets/readme-demo.png" alt="Explore the ModelCamp browser demo" width="65.811%"></a>
 </p>
 
 # ModelCamp
 
 Learn to fine-tune a language model on your Windows PC. Start with a few examples, train a small adapter, then ask the original and trained models the same question side by side.
 
-**[Start learning](https://kaustubhsonekar.github.io/ModelCamp/)** · **[Plan a run](https://kaustubhsonekar.github.io/ModelCamp/#train)** · [First-run guide](docs/GUIDE.md) · [Model catalog](#model-catalog) · [Command reference](#command-reference) · [Contributing](CONTRIBUTING.md)
+**[Start learning](https://kaustubhsonekar.github.io/ModelCamp/#lesson/1/1)** · **[Plan a run](https://kaustubhsonekar.github.io/ModelCamp/#train)** · [First-run guide](docs/GUIDE.md) · [Model catalog](#model-catalog) · [Command reference](#command-reference) · [Contributing](CONTRIBUTING.md)
 
 In the browser demo, explore 18 lessons, edit and export datasets, and browse [sample answers](https://kaustubhsonekar.github.io/ModelCamp/#playground). Your edits and notes stay in the browser. Install ModelCamp locally for GPU training and live chat.
 
