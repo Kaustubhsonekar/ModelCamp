@@ -1,0 +1,344 @@
+#trainer .pair, #answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+#trainer .knobs > label, #trainer .pair > label {
+  min-width: 0;
+}
+#trainer #mix {
+  padding: 14px;
+  border: 1px solid var(--soft);
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  font-size: 14px;
+}
+#mix b, #mix small {
+  width: 100%;
+}
+#mix input {
+  margin: 0 3px 0 0;
+  vertical-align: middle;
+}
+#trainer .guide {
+  margin: 6px 0;
+}
+.guide p {
+  font-size: 14px;
+  margin: 8px 0;
+}
+#curves:not(:empty) {
+  padding: 15px;
+  background: var(--light);
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+#curves svg {
+  width: 100%;
+  margin-top: 10px;
+}
+#curves span {
+  color: var(--green);
+}
+#curves em {
+  font-style: normal;
+  color: #bd5421;
+  margin-left: 8px;
+}
+.dark #curves em { color: var(--orange); }
+#compare {
+  margin-top: 26px;
+}
+#answers article {
+  border: 1px solid var(--soft);
+  border-radius: 11px;
+  padding: 18px;
+  background: var(--light);
+}
+#answers p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+}
+@media (max-width: 630px) {
+  #answers { grid-template-columns: minmax(0, 1fr); }
+  #trainer .pair { gap: 6px; }
+  #trainer .pair select { padding: 10px 4px; font-size: 13px; }
+}
+#trainer .duo {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: start;
+}
+#trainer fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#trainer select {
+  display: block;
+  width: 100%;
+  border-color: var(--line);
+  margin-top: 6px;
+  background: var(--paper);
+  font-weight: 550;
+}
+#trainer fieldset > label:not(:first-child) {
+  margin-top: 10px;
+}
+#trainer .chip {
+  display: inline-block;
+  font: 600 12px DM;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid #23313a;
+  border-radius: 7px;
+  background: #dfedff;
+  color: #17262f;
+  padding: 5px 10px;
+}
+#trainer .chip.running,
+#trainer .setup .chip {
+  background: #ffe08a;
+}
+#trainer .chip.completed {
+  background: #bbf0d7;
+}
+#trainer .chip.failed,
+#trainer .chip.stopped {
+  background: #ffceb3;
+}
+#trainer .knobs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr;
+  gap: 12px;
+  margin: 14px 0 8px;
+}
+#trainer .between {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#trainer .estimate {
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--light);
+  color: var(--muted);
+  font-size: 14px;
+}
+#launch {
+  width: 100%;
+  min-height: 49px;
+}
+#trainer .monitor {
+  min-height: 460px;
+  overflow-wrap: anywhere;
+}
+#empty {
+  align-self: center;
+  text-align: center;
+  max-width: 310px;
+  margin: auto;
+  padding: 30px 0;
+}
+#empty img {
+  image-rendering: pixelated;
+  margin-bottom: 13px;
+}
+#empty h3 {
+  font-size: 21px;
+  margin-bottom: 10px;
+}
+#bad,
+#connection {
+  color: #b4421a;
+  font-size: 14px;
+}
+.dark #bad,
+.dark #connection,
+.dark .danger {
+  color: #ffb294;
+}
+#bad:empty,
+#connection:empty {
+  display: none;
+}
+#runTitle {
+  font-size: 19px;
+}
+#runtext,
+#percent,
+#stage,
+#savedRun p {
+  font-size: 14px;
+}
+#percent {
+  margin-top: 23px;
+}
+#progress {
+  appearance: none;
+  width: 100%;
+  height: 17px;
+  border: 1.5px solid var(--line);
+  background: var(--light);
+  border-radius: 5px;
+  overflow: hidden;
+}
+#progress::-webkit-progress-bar {
+  background: var(--light);
+}
+#progress::-webkit-progress-value {
+  background: #45cfac;
+}
+#progress::-moz-progress-bar {
+  background: #45cfac;
+}
+.readings {
+  margin: 18px 0;
+  padding: 14px 0;
+  border-block: 1px solid var(--soft);
+}
+.readings b {
+  font: bold 22px Space;
+  display: block;
+}
+#stage {
+  font-weight: 600;
+}
+#trainer summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 650;
+}
+#trainer details,
+#stop {
+  margin-top: 18px;
+}
+#log {
+  font-size: 12px;
+  color: #d8f7f3;
+  background: #122632;
+  max-height: 200px;
+  overflow: auto;
+  margin-top: 9px;
+  border-radius: 9px;
+}
+#savedRun h4 {
+  margin-bottom: 5px;
+}
+#savedRun p {
+  font-family: Consolas, monospace;
+}
+#savedRun .primary {
+  margin: 15px 0 22px;
+}
+#history {
+  margin: 34px 0 22px;
+}
+#history h2 {
+  margin-bottom: 18px;
+  font-size: 26px;
+}
+#records {
+  padding: 12px;
+}
+.record {
+  width: 100%;
+  padding: 15px 18px;
+  border-radius: 9px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 100px;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+}
+.record b {
+  text-transform: capitalize;
+  text-align: right;
+  font-size: 14px;
+}
+.record.chosen,
+.record:hover {
+  background: var(--light);
+}
+#trainer .hint {
+  margin: 22px 0;
+}
+#filenames {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+}
+@media (min-width: 761px) and (max-width: 1150px) {
+  nav {
+    gap: 6px;
+  }
+  nav a {
+    font-size: 14px;
+    padding: 10px 6px;
+  }
+  .tools .local {
+    display: none;
+  }
+  .bar {
+    gap: 8px;
+  }
+}
+@media (max-width: 930px) {
+  #trainer .duo {
+    grid-template-columns: 1fr;
+  }
+  #trainer .monitor {
+    min-height: 295px;
+  }
+}
+@media (min-width: 761px) and (max-width: 850px) {
+  nav a svg {
+    display: none;
+  }
+}
+@media (max-width: 630px) {
+  nav a {
+    flex-direction: column;
+    gap: 4px;
+  }
+  nav a svg {
+    width: 17px;
+    height: 17px;
+  }
+  nav a,
+  nav a.active,
+  nav a.active:hover {
+    font-size: clamp(10px, 2.85vw, 13px);
+    padding: 8px 4px;
+  }
+  #trainer .knobs {
+    gap: 6px;
+    grid-template-columns: 1fr 1fr 1.4fr;
+  }
+  #trainer .knobs label {
+    font-size: 12px;
+  }
+  #trainer .knobs select {
+    padding: 9px 4px;
+    font-size: 14px;
+  }
+  .record {
+    display: flex;
+    align-items: start;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+  }
+  .readings b {
+    font-size: 18px;
+  }
+  #empty {
+    padding: 14px 0;
+  }
+}

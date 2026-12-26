@@ -1,0 +1,233 @@
+.chatActions {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.chatActions input { margin: 0 5px 0 0; vertical-align: middle; }
+#chatPage {
+  max-width: 1000px;
+  margin: auto;
+}
+#chatPage .pagehead {
+  margin: 0 0 22px;
+}
+#chatPanel {
+  padding: 0;
+}
+.chatTop, .composer {
+  padding: 18px 24px;
+}
+.chatTop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 21%) auto;
+  align-items: center;
+  gap: 32px;
+  border-bottom: 1px solid var(--soft);
+}
+.modelSelect label {
+  font-size: 15px;
+  font-weight: 650;
+}
+#chatModel {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  border-color: var(--line);
+  font-weight: 600;
+}
+#modelInfo {
+  display: block;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 24px;
+  height: var(--chat-height);
+  --chat-height: clamp(265px, calc(100dvh - 586px), 620px);
+  overflow: auto;
+  scrollbar-width: thin;
+  background: var(--light);
+}
+.chatWelcome {
+  margin: auto;
+  text-align: center;
+}
+.chatWelcome h3 {
+  margin: 5px 0;
+}
+.chatWelcome .text {
+  margin: 12px auto 0;
+  color: var(--green);
+}
+.bubble {
+  align-self: start;
+  max-width: 86%;
+  background: var(--paper);
+  border: 1px solid var(--soft);
+  border-radius: 16px 16px 16px 3px;
+  padding: 12px 18px;
+}
+.bubble.mine {
+  align-self: end;
+  border-radius: 16px 16px 3px 16px;
+  background: color-mix(in srgb, var(--orange) 19%, var(--paper));
+}
+.bubble b {
+  font-size: 14px;
+  font-family: Space, sans-serif;
+}
+.message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 3px;
+}
+.waiting .message {
+  color: var(--green);
+}
+.bubble .between, .composer .between {
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.bubble .between {
+  gap: 6px 22px;
+}
+.bubble small, .bubble button {
+  font-size: 13px;
+}
+.composer {
+  border-top: 1px solid var(--soft);
+}
+#retryBar, #versions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#retryBar {
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+#regenerate {
+  margin-left: auto;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--green);
+}
+#versions button {
+  width: 34px;
+  height: 32px;
+  border: 1px solid var(--soft);
+  border-radius: 8px;
+  background: var(--light);
+}
+#versions button:disabled {
+  opacity: 0.4;
+}
+#chatPage .hint + .hint {
+  margin-top: -10px;
+}
+#chatPanel:has(#retryBar:not([hidden])) #conversation {
+  height: max(210px, calc(var(--chat-height) - 42px));
+}
+#chatError:not(:empty), #attachment:not(:empty) {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+#prompt {
+  font-size: 16px;
+  max-height: 210px;
+}
+#send {
+  margin-left: auto;
+}
+#chatPage .hint {
+  margin: 18px 0;
+}
+@media (max-height: 850px) and (min-width: 761px) {
+  main.wrap:has(#chatPage) {
+    margin-top: 20px;
+  }
+  #chatPage .pagehead {
+    margin-bottom: 16px;
+  }
+  #chatPage .pagehead h1 {
+    font-size: 34px;
+    margin: 6px 0 0;
+  }
+  #chatPage .pagehead p {
+    display: none;
+  }
+  .chatTop, .composer {
+    padding: 12px 20px;
+  }
+  #conversation {
+    --chat-height: clamp(225px, calc(100dvh - 480px), 380px);
+  }
+}
+@media (max-width: 760px) {
+  main.wrap:has(#chatPage) {
+    margin-top: 14px;
+  }
+  #chatPage .pagehead {
+    margin: 0 0 12px;
+  }
+  .chatTop, .composer, #conversation {
+    padding: 14px;
+  }
+  .chatTop {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px 24px;
+  }
+  .modelSelect {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .chatTop .range {
+    margin: 0;
+  }
+  .chatTop input[type="range"] {
+    margin: 6px 0 0;
+  }
+  .keyHint, #chatPage .eyebrow {
+    display: none;
+  }
+  #chatPage .pagehead p {
+    display: none;
+  }
+  #chatPage .pagehead h1 {
+    margin: 0;
+    font-size: 30px;
+  }
+  #conversation {
+    --chat-height: clamp(210px, calc(100dvh - 560px), 420px);
+  }
+  .chatWelcome .pixel {
+    width: 54px;
+  }
+  .chatWelcome p {
+    font-size: 14px;
+  }
+  html[data-public] #chatPage .pagehead p {
+    display: block;
+    font-size: 13px;
+    margin-top: 5px;
+  }
+  html[data-public] #conversation {
+    --chat-height: clamp(210px, calc(100dvh - 609px), 420px);
+  }
+  .bubble {
+    max-width: 96%;
+    padding: 10px 13px;
+  }
+  #chatModel {
+    padding: 10px 6px;
+    font-size: 14px;
+  }
+  #send, .composer .file {
+    padding: 10px;
+  }
+}

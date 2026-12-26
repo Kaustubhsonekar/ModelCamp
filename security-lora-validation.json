@@ -1,0 +1,9 @@
+{
+  "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+  "adapter": "security-lora",
+  "validation": "https://huggingface.co/datasets/ismailtasdelen/SecureCodePairs/resolve/e3cddcbd47ab944b33a23f480d1c0dffe5b76a17/validation.jsonl",
+  "examples": 56,
+  "metric": "token-weighted mean cross-entropy over root cause and reference answer",
+  "base": 5.511593099828059,
+  "with_adapter": 3.8804575439090274
+}

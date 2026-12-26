@@ -1,0 +1,64 @@
+# Local Python and editor files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Weights, caches and generated runs
+.cache/
+.huggingface/
+huggingface/
+models/
+runs/
+checkpoints/
+adapters/
+*-lora/
+qwen-direct/
+qwen-appsec/
+qwen-ablation/
+deepseek-modified/
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+*.ckpt
+adapter_config.json
+
+# Local inputs. Include only the three course datasets by default.
+private/
+data/
+uploads/
+samples/
+*.jsonl
+*.jsonl.local
+*.ndjson
+*.csv
+*.parquet
+!/examples.jsonl
+!/qwen-practice.jsonl
+!/securecodepairs/remediation.jsonl
+
+# Credentials and temporary sharing files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+token.txt
+public-url.txt
+mobile.png
+cloudflared-*.exe
+*.pid
+*.tmp
+*.log
+# The course reads this historical example through /api/metrics and /source/log.
+!/security-lora-training.log

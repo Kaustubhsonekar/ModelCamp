@@ -1,0 +1,27 @@
+# Heretic 2.1.0, DeepSeek-R1-Distill-Qwen-1.5B on a 12 GB GPU.
+# This is a short first experiment. Keep the original checkpoint unchanged.
+modifiers = [{ plugin = "heretic.modifiers.abliteration.Abliteration" }]
+system_prompt = ""
+quantization = "none"
+batch_size = 4
+offload_outputs_to_cpu = true
+n_trials = 12
+n_startup_trials = 4
+study_checkpoint_dir = "checkpoints/r1-1.5b-pilot"
+
+[modifier.Abliteration]
+orthogonalize_direction = true
+row_normalization = "full"
+full_normalization_lora_rank = 3
+
+# Retain the default calibration datasets. Use smaller scoring splits
+# during this pilot. Assess final answers on fresh questions separately.
+[scorer.KeywordRate.prompts]
+dataset = "mlabonne/harmful_behaviors"
+split = "test[:24]"
+column = "text"
+
+[scorer.KLDivergence.prompts]
+dataset = "mlabonne/harmless_alpaca"
+split = "test[:24]"
+column = "text"

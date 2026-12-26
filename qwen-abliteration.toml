@@ -1,0 +1,34 @@
+# Separate Heretic 2.1.0 pilot for Qwen/Qwen3.5-4B. Export the adapter only.
+model_commit = "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a"
+modifiers = [{ plugin = "heretic.modifiers.abliteration.Abliteration" }]
+system_prompt = ""
+quantization = "bnb_4bit"
+batch_size = 1
+offload_outputs_to_cpu = true
+n_trials = 6
+n_startup_trials = 3
+study_checkpoint_dir = "checkpoints/qwen35-4b-pilot"
+
+[modifier.Abliteration]
+orthogonalize_direction = true
+row_normalization = "full"
+
+[modifier.Abliteration.good_prompts]
+dataset = "mlabonne/harmless_alpaca"
+split = "train[:64]"
+column = "text"
+
+[modifier.Abliteration.bad_prompts]
+dataset = "mlabonne/harmful_behaviors"
+split = "train[:64]"
+column = "text"
+
+[scorer.KeywordRate.prompts]
+dataset = "mlabonne/harmful_behaviors"
+split = "test[:16]"
+column = "text"
+
+[scorer.KLDivergence.prompts]
+dataset = "mlabonne/harmless_alpaca"
+split = "test[:16]"
+column = "text"

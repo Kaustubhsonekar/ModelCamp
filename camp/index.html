@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="project-root" content="{{PROJECT_ROOT}}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ModelCamp · Learn</title>
+    <link rel="icon" href="/assets/logo.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/train.css" />
+    <link rel="stylesheet" href="/chat.css" />
+    <script defer src="/course.js"></script>
+    <script defer src="/train.js"></script>
+    <script defer src="/chat.js"></script>
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href="#learn"
+          ><img src="/assets/logo.png" width="38" height="38" alt="" />ModelCamp</a
+        >
+        <nav aria-label="Main"></nav>
+        <div class="tools">
+          <span class="local"><i></i>Localhost</span
+          ><button id="theme" aria-label="Change color theme"></button>
+        </div>
+      </div>
+    </header>
+    <main id="view" class="wrap" tabindex="-1"></main>
+    <footer class="wrap">
+      <span>ModelCamp &nbsp; / &nbsp; Local learning workspace</span><a href="#resources">Project files ↗</a>
+    </footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
