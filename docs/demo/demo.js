@@ -109,5 +109,28 @@ async function playground({ view, top, icon, load, esc }) {
   await show()
 }
 
+function reelPage({ view, icon }) {
+  document.title = "ModelCamp · Watch the reel"
+  view.innerHTML = `<section class="reel" aria-labelledby="reel-title">
+    <div>
+      <a class="text" href="#learn">${icon("back")} Back to the demo</a>
+      <div class="eyebrow"><i class="bars"></i>ModelCamp · 36 seconds</div>
+      <h1 id="reel-title">From example to adapter</h1>
+      <p>See how to label support tickets, train a LoRA adapter on your PC, and compare its answers with the original model.</p>
+      <div class="actions">
+        <a class="primary" href="#lesson/1/1">Start learning ${icon("arrow")}</a>
+        <a class="secondary" href="#train">Plan a run</a>
+      </div>
+    </div>
+    <figure>
+      <video controls playsinline preload="none" poster="assets/modelcamp-reel-cover.png" aria-label="ModelCamp walkthrough">
+        <source src="assets/modelcamp-reel.mp4" type="video/mp4">
+        <track kind="captions" srclang="en" label="English" src="assets/modelcamp-reel.vtt">
+      </video>
+      <figcaption><a class="text" href="assets/modelcamp-reel.mp4" download>Download video ${icon("download", 16)}</a></figcaption>
+    </figure>
+  </section>`
+}
+
 window.trainingPage = trainingPage
 window.playground = playground

@@ -1,10 +1,12 @@
 <p align="center">
-  <a href="https://kaustubhsonekar.github.io/ModelCamp/#lesson/1/1"><img src="web/assets/readme-learn.png" alt="Start learning" width="22.632%"></a><a href="https://kaustubhsonekar.github.io/ModelCamp/#train"><img src="web/assets/readme-plan.png" alt="Plan a run" width="11.557%"></a><a href="https://kaustubhsonekar.github.io/ModelCamp/"><img src="web/assets/readme-demo.png" alt="Explore the ModelCamp browser demo" width="65.811%"></a>
+  <a href="https://kaustubhsonekar.github.io/ModelCamp/#lesson/1/1"><img src="web/assets/readme-learn.png" alt="Start learning" width="20%"></a><a href="https://kaustubhsonekar.github.io/ModelCamp/#train"><img src="web/assets/readme-plan.png" alt="Plan a run" width="15%"></a><a href="https://kaustubhsonekar.github.io/ModelCamp/#reel"><img src="web/assets/readme-demo.png" alt="Watch the 36-second ModelCamp reel" width="65%"></a>
 </p>
 
 # ModelCamp
 
 Learn to fine-tune a language model on your Windows PC. Start with a few examples, train a small adapter, then ask the original and trained models the same question side by side.
+
+**[▶ Watch the 36-second reel](https://kaustubhsonekar.github.io/ModelCamp/#reel)** · [Download MP4](https://kaustubhsonekar.github.io/ModelCamp/assets/modelcamp-reel.mp4) · [Open the demo](https://kaustubhsonekar.github.io/ModelCamp/)
 
 **[Start learning](https://kaustubhsonekar.github.io/ModelCamp/#lesson/1/1)** · **[Plan a run](https://kaustubhsonekar.github.io/ModelCamp/#train)** · [First-run guide](docs/GUIDE.md) · [Model catalog](#model-catalog) · [Command reference](#command-reference) · [Contributing](CONTRIBUTING.md)
 

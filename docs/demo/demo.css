@@ -79,6 +79,70 @@
 .actions {
   flex-wrap: wrap;
 }
+.watch-reel {
+  position: absolute;
+  z-index: 1;
+  right: 4%;
+  bottom: 7%;
+  background: #ffe08a;
+  border: 2px solid #17262f;
+  box-shadow: 0 3px 0 #17262f;
+  color: #17262f;
+  border-radius: 30px;
+  padding-inline: 18px;
+}
+.watch-reel svg {
+  fill: currentColor;
+}
+.reel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(40%, 40vh, 405px);
+  align-items: center;
+  gap: 6%;
+  max-width: 990px;
+  margin: auto;
+}
+.reel .eyebrow {
+  margin: 32px 0 14px;
+}
+.reel p {
+  margin-top: 18px;
+  font-size: 18px;
+  max-width: 46ch;
+}
+.reel figure {
+  margin: 0;
+}
+.reel video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  background: #142128;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  border: var(--border);
+}
+.reel figcaption a {
+  margin: 16px auto 0;
+}
+@media (max-width: 760px) {
+  .watch-reel {
+    bottom: 14px;
+    right: 14px;
+  }
+  .reel {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .reel figure {
+    grid-row: 1;
+    width: min(100%, 38svh, 380px);
+    justify-self: center;
+  }
+  .reel .eyebrow {
+    margin-top: 20px;
+  }
+}
 @media (max-width: 1090px) and (min-width: 761px) {
   nav a svg { display: none; }
   nav, .bar, .tools { gap: 6px; }
