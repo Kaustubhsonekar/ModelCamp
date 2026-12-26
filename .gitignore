@@ -42,9 +42,9 @@ samples/
 *.ndjson
 *.csv
 *.parquet
-!/examples.jsonl
-!/qwen-practice.jsonl
-!/securecodepairs/remediation.jsonl
+!/datasets/examples.jsonl
+!/datasets/qwen-practice.jsonl
+!/datasets/securecodepairs/remediation.jsonl
 
 # Credentials and temporary sharing files
 .env
@@ -61,4 +61,5 @@ cloudflared-*.exe
 *.tmp
 *.log
 # The course reads this historical example through /api/metrics and /source/log.
-!/security-lora-training.log
+!/datasets/metrics/security-lora-training.log
+/_site/

@@ -62,7 +62,7 @@ const course = [
         "How do you detect memorization?",
         "Separate your training and evaluation examples before you start. Group near duplicates together. Splitting two copies of the same prompt between training and evaluation makes the results look better than they are.",
         "The earlier DeepSeek run used 311 remediation summaries and 56 validation findings. The open agent benchmark contains grading criteria. A grading criterion describes what to look for in an answer and should stay out of supervised targets.",
-        "Export your JSONL and place it beside qwen_lab.py. Check the file using Qwen’s tokenizer. The command reads the dataset without loading the full model weights.",
+        "Export your JSONL and place it in the project folder beside qwen_lab.py. Check the file using Qwen’s tokenizer. The command reads the dataset without loading the full model weights.",
         "check",
       ],
     ],

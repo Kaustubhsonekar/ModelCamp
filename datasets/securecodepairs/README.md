@@ -7,7 +7,7 @@ Each question supplies a reported issue and asks for its impact and a fix. The q
 Run from the project root with the training dependencies installed. This creates a new LoRA adapter for the original DeepSeek-R1-Distill-Qwen-1.5B checkpoint.
 
 ```powershell
-.\.venv\Scripts\python.exe .\r1.py --train .\securecodepairs\remediation.jsonl --out .\remediation-lora
+.\.venv\Scripts\python.exe .\r1.py --train .\datasets\securecodepairs\remediation.jsonl --out .\remediation-lora
 ```
 
 To train against a local merged checkpoint, add `--model .\deepseek-modified` and use the same checkpoint when loading that adapter.

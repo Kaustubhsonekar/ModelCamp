@@ -1,6 +1,6 @@
 # ModelCamp guide
 
-[README](README.md) · [Installation](#installation) · [First run](#first-run) · [Datasets](#prepare-your-data) · [Settings](#training-controls) · [Evaluation](#evaluate-the-adapter) · [Chat](#playground) · [Mobile](#mobile-access) · [Troubleshooting](#troubleshooting)
+[README](../README.md) · [Installation](#installation) · [First run](#first-run) · [Datasets](#prepare-your-data) · [Settings](#training-controls) · [Evaluation](#evaluate-the-adapter) · [Chat](#playground) · [Mobile](#mobile-access) · [Troubleshooting](#troubleshooting)
 
 This walkthrough trains a small adapter to answer questions about application security. You will save the result, compare it with the original model, and decide whether another training run is worthwhile.
 
@@ -20,11 +20,11 @@ Set-Alias modelcamp "$PWD\modelcamp"
 modelcamp help
 ~~~
 
-The alias lets you type `modelcamp` in this PowerShell window. The last command lists the [local commands](README.md#command-reference) even before you install Python dependencies. Stay in this folder for the steps below. In Windows Command Prompt, you can use `modelcamp` directly from the project folder.
+The alias lets you type `modelcamp` in this PowerShell window. The last command lists the [local commands](../README.md#command-reference) even before you install Python dependencies. Stay in this folder for the steps below. In Windows Command Prompt, you can use `modelcamp` directly from the project folder.
 
 ### Check the project folder
 
-If you already cloned the project or downloaded and extracted a ZIP, open the folder containing [modelcamp.py](modelcamp.py) and [modelcamp.cmd](modelcamp.cmd) in File Explorer. Type `powershell` in the address bar and press Enter. Run each block in this folder.
+If you already cloned the project or downloaded and extracted a ZIP, open the folder containing [modelcamp.py](../modelcamp.py) and [modelcamp.cmd](../modelcamp.cmd) in File Explorer. Type `powershell` in the address bar and press Enter. Run each block in this folder.
 
 ~~~powershell
 Test-Path .\modelcamp.py
@@ -36,7 +36,7 @@ Look for `True`, Python 3.11, and your GPU name. If Python is missing, install [
 
 ### Install the training environment
 
-Follow [Set up Python](README.md#1-set-up-python) for the installation commands. Use the exact folder name `.venv` because [the training service](training.py) launches `.venv\Scripts\python.exe` directly. You can skip environment activation when using this full path.
+Follow [Set up Python](../README.md#1-set-up-python) for the installation commands. Use the exact folder name `.venv` because [the training service](../engine/training.py) launches `.venv\Scripts\python.exe` directly. You can skip environment activation when using this full path.
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m pip check
@@ -47,7 +47,7 @@ Expect `No broken requirements found` and a GPU name. Check the BF16 result in t
 
 ### Plan disk space
 
-The [catalog](README.md#model-catalog) shows approximate downloads. The standard Windows cache location is `%USERPROFILE%\.cache\huggingface\hub`. To use another drive, set `HF_HOME` before launching the server. For example, if you have a D drive, run the following in the same PowerShell window.
+The [catalog](../README.md#model-catalog) shows approximate downloads. The standard Windows cache location is `%USERPROFILE%\.cache\huggingface\hub`. To use another drive, set `HF_HOME` before launching the server. For example, if you have a D drive, run the following in the same PowerShell window.
 
 ~~~powershell
 $env:HF_HOME = 'D:\ModelCampCache'
@@ -64,7 +64,7 @@ modelcamp
 modelcamp status
 ~~~
 
-The first command starts the server in the background and opens [ModelCamp](http://localhost:8765/). The second should report `Local ModelCamp: running`. Run `modelcamp train` to open training settings or `modelcamp chat` to open the Playground. See the [command reference](README.md#command-reference) for all options.
+The first command starts the server in the background and opens [ModelCamp](http://localhost:8765/). The second should report `Local ModelCamp: running`. Run `modelcamp train` to open training settings or `modelcamp chat` to open the Playground. See the [command reference](../README.md#command-reference) for all options.
 
 To see server logs in the terminal, launch the server in the foreground with `.\.venv\Scripts\python.exe .\modelcamp.py` instead. Keep that window open. To shut down a foreground server, let training finish or stop it in the run monitor, then press **Ctrl+C** in that terminal.
 
@@ -82,9 +82,9 @@ Training and inference share a GPU lock. Wait for a reply to finish before start
 
 | Training data | Bundled rows | Use |
 | --- | ---: | --- |
-| [Application security](examples.jsonl) | 32 | Short explanations and defensive practices |
-| [Qwen practice](qwen-practice.jsonl) | 12 | Small text practice run |
-| [SecureCodePairs](securecodepairs/README.md) | 311 | Issue impact and remediation summaries |
+| [Application security](../datasets/examples.jsonl) | 32 | Short explanations and defensive practices |
+| [Qwen practice](../datasets/qwen-practice.jsonl) | 12 | Small text practice run |
+| [SecureCodePairs](../datasets/securecodepairs/README.md) | 311 | Issue impact and remediation summaries |
 
 The **Datasets** editor works on a browser copy. Choose **Export JSONL** to save edits before clearing browser storage or switching devices. To bring your own file, choose **Upload JSONL** under **Training data**. Add bundled examples with **Mix in more data** if they teach the same task.
 
@@ -97,7 +97,7 @@ Save as UTF-8 with a `.jsonl` extension. Write one JSON object per line without 
 {"question":"How should an app handle a missing required field?","answer":"Identify the missing field and tell the user how to correct it."}
 ~~~
 
-The web trainer accepts an optional `explanation` on DeepSeek rows. The separate [r1.py](r1.py) command-line trainer requires it.
+The web trainer accepts an optional `explanation` on DeepSeek rows. The separate [r1.py](../r1.py) command-line trainer requires it.
 
 ~~~json
 {"question":"Why use a database transaction for an account transfer?","explanation":"The debit and credit must succeed together.","answer":"A transaction lets the database roll back both changes if either operation fails."}
@@ -175,9 +175,9 @@ Open [Playground](http://localhost:8765/#playground) and select the completed ad
 > [!WARNING]
 > Sharing has no login. Anyone with the temporary address can use your GPU and chat with available models, including newly completed adapters. Requests travel through Cloudflare. Keep private prompts, sensitive images, and confidential models off a shared instance.
 
-1. From the project folder, run `modelcamp public` or double-click [Share-ModelCamp.cmd](Share-ModelCamp.cmd) for a QR code. On first use the launcher downloads and verifies a pinned version of `cloudflared`.
-2. Open the temporary HTTPS address on the phone. Mobile data works while the PC stays awake and online. The [gateway](share_modelcamp.py) serves the public interface, model list, status, and chat. It blocks training, comparison, datasets, source files, and logs. Chat has a shared limit of 12 requests per minute.
-3. Run `modelcamp public-stop` or double-click [Stop-Sharing.cmd](Stop-Sharing.cmd). Check `modelcamp status` for `Public link: off`. The local server stays available.
+1. From the project folder, run `modelcamp public` or double-click [Share-ModelCamp.cmd](../scripts/Share-ModelCamp.cmd) for a QR code. On first use the launcher downloads and verifies a pinned version of `cloudflared`.
+2. Open the temporary HTTPS address on the phone. Mobile data works while the PC stays awake and online. The [gateway](../share_modelcamp.py) serves the public interface, model list, status, and chat. It blocks training, comparison, datasets, source files, and logs. Chat has a shared limit of 12 requests per minute.
+3. Run `modelcamp public-stop` or double-click [Stop-Sharing.cmd](../scripts/Stop-Sharing.cmd). Check `modelcamp status` for `Public link: off`. The local server stays available.
 
 Avoid forwarding port 8765 directly. Treat the URL, QR code, and status output as sensitive.
 
@@ -185,7 +185,7 @@ Avoid forwarding port 8765 directly. Treat the URL, QR code, and status output a
 
 | Symptom | What to check |
 | --- | --- |
-| PowerShell cannot find `.\.venv\Scripts\python.exe` | Run `Test-Path .\modelcamp.py` first. In the correct folder, check `Test-Path .\.venv\Scripts\python.exe`. If missing, follow [Set up Python](README.md#1-set-up-python). |
+| PowerShell cannot find `.\.venv\Scripts\python.exe` | Run `Test-Path .\modelcamp.py` first. In the correct folder, check `Test-Path .\.venv\Scripts\python.exe`. If missing, follow [Set up Python](../README.md#1-set-up-python). |
 | `No module named pip` | Run `.\.venv\Scripts\python.exe -m ensurepip --upgrade` and retry the package commands. |
 | CUDA or BF16 check fails | Check `nvidia-smi` and the PyTorch CUDA build in this environment. The card must support BF16. |
 | Port 8765 is busy | Check `modelcamp status` and `Get-NetTCPConnection -LocalPort 8765 -State Listen`. Reuse a running ModelCamp server or close the conflicting application after identifying it. |
@@ -197,7 +197,7 @@ Avoid forwarding port 8765 directly. Treat the URL, QR code, and status output a
 
 ## Before publishing
 
-Review [the ignore rules](.gitignore) and [contribution checks](CONTRIBUTING.md). Keep custom data and its images in `private/`, outside the web assets. Never put private files under `camp/`. The course uses the bundled JSONL files, `security-lora-training.log`, and `security-lora-validation.json`. Review these explicitly, especially if you replaced any examples.
+Review [the ignore rules](../.gitignore) and [contribution checks](../CONTRIBUTING.md). Keep custom data and its images in `private/`, outside the web assets. Never put private files under `web/`. The course uses the bundled JSONL files, `datasets/metrics/security-lora-training.log`, and `datasets/metrics/security-lora-validation.json`. Review these explicitly, especially if you replaced any examples.
 
 Inside a Git checkout, inspect what would be shared before committing.
 
@@ -207,4 +207,4 @@ git diff --cached --stat
 git diff --cached --check
 ~~~
 
-Ignore rules cannot remove files already tracked by Git. Check for private prompts, tokens, machine paths, training snapshots, model weights, and public links. Review [the license notices](README.md#project-files-and-licenses) before redistributing any material.
+Ignore rules cannot remove files already tracked by Git. Check for private prompts, tokens, machine paths, training snapshots, model weights, and public links. Review [the license notices](../README.md#project-files-and-licenses) before redistributing any material.

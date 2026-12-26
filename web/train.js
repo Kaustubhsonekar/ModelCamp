@@ -55,7 +55,7 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
  </section>
  <section class="panel form monitor">
  <div class="between"><h3>Run monitor</h3><span id="state" class="chip">Idle</span></div>
- <div id="empty"><img src="/assets/3.png" width="90" alt=""><h3>Ready for your first run</h3><p>Start training to see live progress, loss, and the saved adapter location here.</p></div>
+ <div id="empty"><img src="assets/3.png" width="90" alt=""><h3>Ready for your first run</h3><p>Start training to see live progress, loss, and the saved adapter location here.</p></div>
  <div id="run" hidden>
  <strong id="runTitle"></strong><p id="runtext"></p>
  <div class="between" id="percent"></div>

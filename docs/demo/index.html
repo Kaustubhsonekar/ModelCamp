@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-demo>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Explore ModelCamp in your browser. Take interactive AI lessons, edit training examples and plan a LoRA run.">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+    <title>ModelCamp · Interactive demo</title>
+    <link rel="icon" href="assets/logo.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="demo.css">
+    <script defer src="course.js"></script>
+    <script defer src="demo.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href="#learn"><img src="assets/logo.png" width="38" height="38" alt="">ModelCamp</a>
+        <nav aria-label="Main"></nav>
+        <div class="tools">
+          <a class="repo" href="https://github.com/Kaustubhsonekar/ModelCamp" aria-label="ModelCamp on GitHub">GitHub ↗</a>
+          <button id="theme" aria-label="Change color theme"></button>
+        </div>
+      </div>
+    </header>
+    <main id="view" class="wrap" tabindex="-1"><noscript>Enable JavaScript to explore ModelCamp.</noscript></main>
+    <footer class="wrap">
+      <span>ModelCamp · Browser demo</span>
+      <a href="SecureCodePairs-LICENSE.txt">Dataset license</a>
+      <a href="https://github.com/Kaustubhsonekar/ModelCamp#quick-start-on-windows">Install locally ↗</a>
+    </footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

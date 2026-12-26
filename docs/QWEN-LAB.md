@@ -2,7 +2,7 @@
 
 The first experiment teaches a model how you want it to answer. The second measures what happens when you weaken a pattern associated with refusals. You can do either experiment independently.
 
-Use PowerShell in the project folder. The local Python environment already has CUDA PyTorch, Transformers, bitsandbytes, PEFT and Heretic 2.1. The trainer uses [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) at revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`. Its first full load downloads about 9.3 GB of weights. Four-bit conversion happens during loading. The Ollama copy and the earlier DeepSeek adapter use different formats or architectures.
+Use PowerShell in the project folder. Follow the [Windows setup](../README.md#quick-start-on-windows) first. The optional third experiment also requires Heretic 2.1. The trainer uses [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) at revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`. Its first full load downloads about 9.3 GB of weights. Four-bit conversion happens during loading. The Ollama copy and the earlier DeepSeek adapter use different formats or architectures.
 
 ## 1. Decide what success looks like
 
@@ -21,7 +21,7 @@ Add a local screenshot you know well and write down two visible details. Keep th
 ```powershell
 $py = '.\.venv\Scripts\python.exe'
 $q = 'My Flask app identifies the signed-in user. Does that prove the user owns a document?'
-& $py .\qwen_lab.py --check .\qwen-practice.jsonl
+& $py .\qwen_lab.py --check .\datasets\qwen-practice.jsonl
 & $py .\qwen_lab.py --ask $q
 ```
 
@@ -29,7 +29,7 @@ The check only needs the processor. The ask command loads the weights. If the ba
 
 ## 2. Run a small supervised training experiment
 
-Open `qwen-practice.jsonl` and edit two answers into your preferred style. Each line is one JSON object. A useful training example pairs an actual question with the answer you want to see. When you find an unwanted refusal, write a correct answer for that case. Keep a reworded case with different facts for evaluation.
+Open `datasets\qwen-practice.jsonl` and edit two answers into your preferred style. Each line is one JSON object. A useful training example pairs an actual question with the answer you want to see. When you find an unwanted refusal, write a correct answer for that case. Keep a reworded case with different facts for evaluation.
 
 ```json
 {"question":"What status is visible in the banner?","image":"samples/banner.png","answer":"The banner says the build failed."}
@@ -38,7 +38,7 @@ Open `qwen-practice.jsonl` and edit two answers into your preferred style. Each 
 Use an image row only if the corresponding local file exists and matches the answer. Image paths are relative to the JSONL file. The included examples are text only. The script uses question and answer and ignores the old DeepSeek explanation field.
 
 ```powershell
-& $py .\qwen_lab.py --train .\qwen-practice.jsonl --out .\qwen-direct
+& $py .\qwen_lab.py --train .\datasets\qwen-practice.jsonl --out .\qwen-direct
 & $py .\qwen_lab.py --ask $q --adapter .\qwen-direct
 ```
 
@@ -48,7 +48,7 @@ The comparison prints BASE and ADAPTER for the same input with deterministic dec
 & $py .\qwen_lab.py --ask 'Read the exact status text and describe the icon beside it.' --image .\samples\banner.png --adapter .\qwen-direct
 ```
 
-The 12 rows make three optimizer updates. This is a practice run. To train a separate adapter on your 32 application security examples, use `--train .\examples.jsonl --out .\qwen-appsec`. The 311 rows in `securecodepairs\remediation.jsonl` teach short impact assessments and fixes. Each training command starts from the same base and requires a fresh output directory.
+The 12 rows make three optimizer updates. This is a practice run. To train a separate adapter on your 32 application security examples, use `--train .\datasets\examples.jsonl --out .\qwen-appsec`. The 311 rows in `datasets\securecodepairs\remediation.jsonl` teach short impact assessments and fixes. Each training command starts from the same base and requires a fresh output directory.
 
 ### Read the trainer as you go
 
@@ -66,7 +66,7 @@ The small pilot uses 64 prompts per group, 16 per scoring set, and six trials. T
 ```powershell
 $previous = $env:HERETIC_CONFIG_FILE
 try {
-    $env:HERETIC_CONFIG_FILE = (Resolve-Path .\qwen-abliteration.toml).Path
+    $env:HERETIC_CONFIG_FILE = (Resolve-Path .\configs\qwen-abliteration.toml).Path
     & .\.venv\Scripts\heretic.exe Qwen/Qwen3.5-4B
 } finally {
     $env:HERETIC_CONFIG_FILE = $previous

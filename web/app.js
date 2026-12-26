@@ -43,6 +43,7 @@
     playground: "Playground",
     notebook: "Notebook",
   }
+  const demo = document.documentElement.hasAttribute("data-demo")
   const shared = document.documentElement.hasAttribute("data-public")
   if (shared) {
     delete names.train
@@ -81,16 +82,16 @@
     const recent = load("recent", 0)
     return finished.includes(recent) ? course.findIndex((_, i) => !finished.includes(i)) : recent
   }
-  const art = (i) => `<img class="pixel art${i}" width="74" height="74" alt="" src="/assets/${i + 1}.png">`
+  const art = (i) => `<img class="pixel art${i}" width="74" height="74" alt="" src="assets/${i + 1}.png">`
   function home() {
     const n = nextModule(),
       start = n < 0 ? 0 : n
     view.innerHTML = `<section class="hero"><div class="intro">
- <div class="eyebrow"><i class="bars"></i>Interactive course</div>
+ <div class="eyebrow"><i class="bars"></i>${demo ? "Browser demo · 18 lessons" : "Interactive course"}</div>
  <h1>Train your own AI</h1>
- <p>Learn how to fine-tune, customize, and evaluate local AI models with hands-on lessons and experiments.</p>
+ <p>${demo ? "Explore the lessons, edit a dataset, and plan a training run. Install ModelCamp for GPU training and live chat." : "Learn how to fine-tune, customize, and evaluate local AI models with hands-on lessons and experiments."}</p>
  <div class="actions"><a class="primary" href="${lessonURL(start, n < 0 ? 0 : undefined)}">${n < 0 ? "Review course" : Object.keys(last).length ? "Resume learning" : "Start learning"} ${icon("arrow", 20)}</a>
- <span class="meta">${icon("learn")}18 lessons</span><span class="meta">${icon("time")}1h 26m</span></div>
+ ${demo ? '<a class="secondary" href="#train">Plan a run</a>' : `<span class="meta">${icon("learn")}18 lessons</span><span class="meta">${icon("time")}1h 26m</span>`}</div>
  </div></section>
  <div class="sectiontitle"><h2>Learning path</h2><div class="progress"><div aria-hidden="true">${course.map((_, i) => `<i class="${i < finished.length ? "full" : ""}"></i>`).join("")}</div>${finished.length} of 6 complete</div></div>
  <section class="grid">${course
@@ -109,6 +110,7 @@
   const projectRoot = $('meta[name="project-root"]')?.content
   function cmd(s) {
     if (shared) return "<p>Open ModelCamp on the host PC to run this exercise.</p>"
+    if (demo) return `<div class="code"><div><span>PowerShell · local setup required</span><button class="copy">${icon("copy", 15)} Copy</button></div><pre><code>${esc(s)}</code></pre></div>`
     if (!projectRoot || projectRoot === "{{PROJECT_ROOT}}")
       return "<p>Restart ModelCamp and refresh this page to load the project folder.</p>"
     // PowerShell resolves .\ relative to the caller. Keep the directory change local to this command.
@@ -127,7 +129,7 @@
   const commands = {
     check: q + "--check .\\my-data.jsonl",
     baseline: q + '--ask "' + sample + '"',
-    train: q + "--train .\\qwen-practice.jsonl --out .\\qwen-direct",
+    train: q + "--train .\\datasets\\qwen-practice.jsonl --out .\\qwen-direct",
     compare: q + '--ask "' + sample + '" --adapter .\\qwen-direct',
     imagecommand:
       q +
@@ -136,7 +138,7 @@
       py +
       '.\\r1.py --adapter .\\security-lora --ask "Review this finding from my Flask application. A profile endpoint has no document ownership check. Give a brief impact assessment and a recommended fix."',
     pilot:
-      "$previous = $env:HERETIC_CONFIG_FILE\ntry {\n  $env:HERETIC_CONFIG_FILE = (Resolve-Path .\\qwen-abliteration.toml).Path\n  & .\\.venv\\Scripts\\heretic.exe Qwen/Qwen3.5-4B\n} finally {\n  $env:HERETIC_CONFIG_FILE = $previous\n}",
+      "$previous = $env:HERETIC_CONFIG_FILE\ntry {\n  $env:HERETIC_CONFIG_FILE = (Resolve-Path .\\configs\\qwen-abliteration.toml).Path\n  & .\\.venv\\Scripts\\heretic.exe Qwen/Qwen3.5-4B\n} finally {\n  $env:HERETIC_CONFIG_FILE = $previous\n}",
   }
   const go = (hash, title) => `<a class="secondary" href="#${hash}">${title} ${icon("arrow", 16)}</a>`
   const slider = (id, name, v, min, max, step) =>
@@ -156,10 +158,10 @@
       case "notes":
         return notes
       case "vision":
-        return go("playground/ollama", "Try an image")
+        return demo ? go("resources", "Explore the vision guide") : go("playground/ollama", "Try an image")
       case "train":
         return (
-          go("train/practice", "Train in ModelCamp") +
+          go("train/practice", demo ? "Plan a run" : "Train in ModelCamp") +
           "<h4>PowerShell alternative</h4>" +
           '<label for="trainfile">Choose your training file</label><select id="trainfile"><option value="0">Qwen practice · 12 examples</option><option value="1">Exported data · my-data.jsonl</option><option value="2">Application security · 32 examples</option><option value="3">SecureCodePairs · 311 examples</option></select>' +
           output
@@ -220,10 +222,10 @@
     function update() {
       if (key === "train") {
         const [file, folder] = [
-          ["qwen-practice.jsonl", "qwen-direct"],
+          ["datasets\\qwen-practice.jsonl", "qwen-direct"],
           ["my-data.jsonl", "qwen-custom"],
-          ["examples.jsonl", "qwen-appsec"],
-          ["securecodepairs\\remediation.jsonl", "qwen-fixes"],
+          ["datasets\\examples.jsonl", "qwen-appsec"],
+          ["datasets\\securecodepairs\\remediation.jsonl", "qwen-fixes"],
         ][v("trainfile")]
         host.innerHTML =
           (v("trainfile") === 1
@@ -275,7 +277,7 @@
         host.innerHTML = value($$(".exercise input:checked").length + " / 3", "criteria met")
     }
     if (key === "metrics") {
-      fetch("/api/metrics")
+      fetch(demo ? "metrics.json" : "/api/metrics")
         .then((r) => r.json())
         .then(({ history: h, validation: b }) => {
           const pts = h
@@ -369,10 +371,10 @@
     const libs = { practice: "Qwen practice", apps: "Application security", fixes: "SecureCodePairs" }
     if (!Object.hasOwn(libs, name)) name = "practice"
     view.innerHTML =
-      top("Training data", "Datasets", "Train directly on your browser copy or export it as JSONL.") +
+      top("Training data", "Datasets", demo ? "Edit examples in your browser, plan a run, or export JSONL for local training." : "Train directly on your browser copy or export it as JSONL.") +
       '<div id="editor">Opening dataset…</div>'
     const host = $("#editor"),
-      src = await fetch("/api/data/" + name).then((r) => r.json())
+      src = await fetch(demo ? name + ".json" : "/api/data/" + name).then((r) => r.json())
     if (!host.isConnected) return
     let rows = load("data." + name, src),
       i = 0
@@ -380,7 +382,7 @@
       .map(([k, v]) => `<option value="${k}" ${k === name ? "selected" : ""}>${v}</option>`)
       .join(
         "",
-      )}</select><span id="count"></span><button class="secondary" id="add">${icon("plus")} Add example</button><button class="secondary" id="export">${icon("download")} Export JSONL</button><a class="primary" href="#train/${name}">${icon("train")} Train on this data</a></div><div class="columns"><div class="panel list"><input type="search" placeholder="Search examples" id="search" aria-label="Search examples"><div id="results"></div></div><div class="panel form" id="editing"></div></div>`
+      )}</select><span id="count"></span><button class="secondary" id="add">${icon("plus")} Add example</button><button class="secondary" id="export">${icon("download")} Export JSONL</button><a class="primary" href="#train/${name}">${icon("train")} ${demo ? "Plan a run" : "Train on this data"}</a></div><div class="columns"><div class="panel list"><input type="search" placeholder="Search examples" id="search" aria-label="Search examples"><div id="results"></div></div><div class="panel form" id="editing"></div></div>`
     const save = () => {
       keep("data." + name, rows)
       $("#count").textContent = rows.length + " examples"
@@ -459,8 +461,9 @@
       if (!$("#afterExport"))
         host.insertAdjacentHTML(
           "beforeend",
-          '<div class="panel handoff" id="afterExport"><h3>Train on your edits</h3><p>Advanced training uses your edited browser copy. You can also import the exported JSONL on another device.</p>' +
-            go("train/" + name, "Open advanced training") +
+          (demo ? '<div class="panel handoff" id="afterExport"><h3>Dataset exported</h3><p>Import this file in the local app to train an adapter.</p>'
+            : '<div class="panel handoff" id="afterExport"><h3>Train on your edits</h3><p>Advanced training uses your edited browser copy. You can also import the exported JSONL on another device.</p>') +
+            go("train/" + name, demo ? "Plan a run" : "Open advanced training") +
             "</div>",
         )
       $("#afterExport").scrollIntoView({ block: "nearest" })
@@ -469,6 +472,15 @@
     render()
   }
   function resources() {
+    if (demo) {
+      const files = { "Windows setup": "README.md#quick-start-on-windows", "Qwen vision guide": "docs/QWEN-LAB.md",
+        "Qwen trainer": "qwen_lab.py", "DeepSeek trainer": "r1.py", "Qwen configuration": "configs/qwen-abliteration.toml",
+        "Recorded training metrics": "datasets/metrics" }
+      view.innerHTML = top("Browser demo", "Project files", "Read the source on GitHub and install ModelCamp to run the exercises locally.") +
+        `<section class="panel form links">${Object.entries(files).map(([label, path]) =>
+          `<a href="${demoRepo}/${path === "datasets/metrics" ? "tree" : "blob"}/main/${path}">${label} ↗</a>`).join("")}</section>`
+      return
+    }
     view.innerHTML =
       top(
         "Local workspace",
@@ -504,7 +516,7 @@
       else home()
     } catch (err) {
       view.innerHTML =
-        "<h2>This page could not load.</h2><p>Check the local server and refresh this page.</p>"
+        demo ? "<h2>Could not load the demo</h2><p>Check your connection and reload this page.</p>" : "<h2>This page could not load.</h2><p>Check the local server and refresh this page.</p>"
       console.error(err)
     }
   }

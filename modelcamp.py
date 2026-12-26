@@ -3,11 +3,9 @@ import base64
 import html
 import io
 import json
-import local_chat
-import model_catalog
+from engine import local_chat, model_catalog, training
 import mimetypes
 import re
-import training
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -15,13 +13,13 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
-SITE = ROOT / "camp"
+SITE = ROOT / "web"
 PORT = 8765
 ORIGINS = {f"{host}:{PORT}" for host in ("127.0.0.1", "localhost")}
 FILES = {"practice": "qwen-practice.jsonl", "apps": "examples.jsonl",
          "fixes": "securecodepairs/remediation.jsonl"}
-SOURCES = {"lab": "qwen_lab.py", "config": "qwen-abliteration.toml", "guide": "QWEN-LAB.md",
-           "deepseek": "r1.py", "log": "security-lora-training.log"}
+SOURCES = {"lab": "qwen_lab.py", "config": "configs/qwen-abliteration.toml", "guide": "docs/QWEN-LAB.md",
+           "deepseek": "r1.py", "log": "datasets/metrics/security-lora-training.log"}
 BUSY = training.GPU
 LOCAL = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -122,10 +120,10 @@ class Handler(BaseHTTPRequestHandler):
             except (OSError, ValueError, KeyError):
                 return self.reply({"ready": False})
         if path == "/api/data/" + key and key in FILES:
-            lines = (ROOT / FILES[key]).read_text(encoding="utf-8-sig").splitlines()
+            lines = (ROOT / "datasets" / FILES[key]).read_text(encoding="utf-8-sig").splitlines()
             return self.reply([json.loads(line) for line in lines if line.strip()])
         if path == "/api/metrics":
-            validation = json.loads((ROOT / "security-lora-validation.json").read_text())
+            validation = json.loads((ROOT / "datasets/metrics/security-lora-validation.json").read_text())
             log = (ROOT / SOURCES["log"]).read_text(encoding="utf-16")
             history = re.findall(r"(\d+)/\d+ mean loss ([\d.]+)", log)
             return self.reply(dict(validation=validation, history=[[int(n),float(loss)] for n,loss in history]))

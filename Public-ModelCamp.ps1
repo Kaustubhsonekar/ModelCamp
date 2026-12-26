@@ -39,7 +39,7 @@ for ($i=0; $i -lt 135; $i++) {
         $address = Get-Content -LiteralPath $link -Raw
         if ($address -match '^https://[a-z0-9-]+\.trycloudflare\.com/$') {
             Write-Output "Public ModelCamp link $address"
-            Write-Output 'Anyone with the link can use chat. Run Stop-Sharing.cmd to close it.'
+            Write-Output 'Anyone with the link can use chat. Run scripts\Stop-Sharing.cmd to close it.'
             return
         }
     }

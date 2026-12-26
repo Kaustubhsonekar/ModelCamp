@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 from peft import LoraConfig, get_peft_model
 
-import model_catalog
+from . import model_catalog
 import r1
 
 

@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 from PIL import Image, ImageOps
 from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
-from model_catalog import MODELS, VISION_REV
+from engine.model_catalog import MODELS, VISION_REV
 
 BASE = MODELS["qwen"][1]
 REVISION = VISION_REV

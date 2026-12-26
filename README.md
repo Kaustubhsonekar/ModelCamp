@@ -1,10 +1,12 @@
-<p align="center"><img src="camp/assets/logo.png" width="88" alt=""></p>
+<p align="center"><img src="web/assets/logo.png" width="88" alt=""></p>
 
 # ModelCamp
 
 Learn to fine-tune a language model on your Windows PC. Start with a few examples, train a small adapter, then ask the original and trained models the same question side by side.
 
-[First-run guide](GUIDE.md) · [Model catalog](#model-catalog) · [Command reference](#command-reference) · [Troubleshooting](GUIDE.md#troubleshooting) · [Contributing](CONTRIBUTING.md)
+**[Open the interactive demo](https://kaustubhsonekar.github.io/ModelCamp/)** · [First-run guide](docs/GUIDE.md) · [Model catalog](#model-catalog) · [Command reference](#command-reference) · [Contributing](CONTRIBUTING.md)
+
+Try all 18 lessons, edit and export datasets, [plan a training run](https://kaustubhsonekar.github.io/ModelCamp/#train), and browse [sample answers](https://kaustubhsonekar.github.io/ModelCamp/#playground) on GitHub Pages. Your edits and notes stay in the browser. Install ModelCamp locally to train adapters and generate live replies.
 
 ## What you can do
 
@@ -52,7 +54,7 @@ The commands below match the CUDA 12.8 environment used here. For a different dr
 .\.venv\Scripts\python.exe -c "import torch; print('CUDA and BF16 ready:', torch.cuda.is_available() and torch.cuda.is_bf16_supported())"
 ~~~
 
-Check for `CUDA and BF16 ready: True` before training. See the [setup guide](GUIDE.md#installation) for driver, cache, and environment checks.
+Check for `CUDA and BF16 ready: True` before training. See the [setup guide](docs/GUIDE.md#installation) for driver, cache, and environment checks.
 
 ### 2. Start ModelCamp
 
@@ -63,7 +65,7 @@ modelcamp
 modelcamp status
 ~~~
 
-The first command starts the server in the background and opens [localhost:8765](http://localhost:8765/). The second should report `Local ModelCamp: running`. You can also double-click [Open-ModelCamp.cmd](Open-ModelCamp.cmd) in File Explorer.
+The first command starts the server in the background and opens [localhost:8765](http://localhost:8765/). The second should report `Local ModelCamp: running`. You can also double-click [Open-ModelCamp.cmd](scripts/Open-ModelCamp.cmd) in File Explorer.
 
 ### 3. Train your first adapter
 
@@ -72,7 +74,7 @@ The first command starts the server in the background and opens [localhost:8765]
 3. Confirm the estimate of **29 training rows, 3 validation rows, and 4 optimizer steps** for the unedited dataset. Click **Start training**.
 4. Once the run completes, use **Compare answers** with a new question. Choose **Chat with this model** to continue in the [Playground](http://localhost:8765/#playground).
 
-Use [your own JSONL](GUIDE.md#prepare-your-data) for the next run. Each line contains one example.
+Use [your own JSONL](docs/GUIDE.md#prepare-your-data) for the next run. Each line contains one example.
 
 ~~~json
 {"question":"What does HTTP 403 mean?","answer":"The server understood the request but denied access."}
@@ -88,7 +90,7 @@ Use [your own JSONL](GUIDE.md#prepare-your-data) for the next run. Each line con
 | [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B) | Text | NF4 | 16.5 GB |
 | [Qwen3-14B](https://huggingface.co/Qwen/Qwen3-14B) | Text | NF4 | 30 GB |
 
-NF4 compresses the weights when loading them onto the GPU. For an uncached model, [the catalog](model_catalog.py) checks for the estimated download plus 2 GB of free disk space. GPU memory needs also depend on context length, images, and rank. Qwen3-14B can exhaust a 12 GB card.
+NF4 compresses the weights when loading them onto the GPU. For an uncached model, [the catalog](engine/model_catalog.py) checks for the estimated download plus 2 GB of free disk space. GPU memory needs also depend on context length, images, and rank. Qwen3-14B can exhaust a 12 GB card.
 
 ## Command reference
 
@@ -106,10 +108,23 @@ Use these commands in Command Prompt from the project folder, or in PowerShell w
 | `modelcamp help` | List commands |
 
 > [!WARNING]
-> [Mobile sharing](GUIDE.md#mobile-access) uses an unauthenticated Cloudflare Quick Tunnel. Anyone with the URL can chat with available models and use your GPU. Keep sensitive adapters private and close the tunnel when finished. Keep port 8765 on loopback.
+> [Mobile sharing](docs/GUIDE.md#mobile-access) uses an unauthenticated Cloudflare Quick Tunnel. Anyone with the URL can chat with available models and use your GPU. Keep sensitive adapters private and close the tunnel when finished. Keep port 8765 on loopback.
+
+## Repository layout
+
+| Folder | Contents |
+| --- | --- |
+| [web/](web/) | Browser interface, interactive lessons, and artwork |
+| [engine/](engine/) | Model catalog, training, and adapter inference |
+| [datasets/](datasets/) | Course examples, dataset license, and historical metrics |
+| [configs/](configs/) | Optional experiment configurations |
+| [docs/](docs/) | Guides and GitHub Pages demo source |
+| [scripts/](scripts/) | Windows shortcuts for opening and sharing the local site |
+
+The `modelcamp` launcher and Python entry points stay at the project root. Generated `runs/` folders are excluded from Git.
 
 ## Project files and licenses
 
-See [the code map and checks](CONTRIBUTING.md), [Qwen lab notes](QWEN-LAB.md), and [what to keep out of Git](GUIDE.md#before-publishing). Model weights and trained adapters are local artifacts. A fresh checkout starts without your saved runs.
+See [the code map and checks](CONTRIBUTING.md), [Qwen lab notes](docs/QWEN-LAB.md), and [what to keep out of Git](docs/GUIDE.md#before-publishing). Model weights and trained adapters are local artifacts. A fresh checkout starts without your saved runs.
 
-No project-wide software license has been selected. Review the model cards above before redistributing weights or adapters. The [SecureCodePairs subset](securecodepairs/README.md) includes its [MIT license](securecodepairs/LICENSE). The bundled fonts include separate notices for [DM Sans](camp/assets/OFL.txt) and [Space Grotesk](camp/assets/OFL-space.txt).
+No project-wide software license has been selected. Review the model cards above before redistributing weights or adapters. The [SecureCodePairs subset](datasets/securecodepairs/README.md) includes its [MIT license](datasets/securecodepairs/LICENSE). The bundled fonts include separate notices for [DM Sans](web/assets/OFL.txt) and [Space Grotesk](web/assets/OFL-space.txt).

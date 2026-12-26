@@ -10,9 +10,9 @@ import threading
 import time
 import uuid
 from pathlib import Path
-from model_catalog import catalog
+from .model_catalog import catalog
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "runs"
 PYTHON = ROOT / ".venv" / "Scripts" / "python.exe"
 SOURCES = {"practice", "apps", "fixes", "upload"}
@@ -178,7 +178,7 @@ def start(body, before_launch=None):
                    count=len(rows), done=0, total=len(rows)*epochs, loss=None, steps=0,
                    images=len(images), log=[], held=len(held), precision=precision, sources=sources,
                    cached=spec["cached"], trainLoss=[], valLoss=[], **settings)
-        args = [str(PYTHON), "-u", str(ROOT / "advanced_train.py"), str(folder)]
+        args = [str(PYTHON), "-u", "-m", "engine.advanced_train", str(folder)]
         env = dict(os.environ, PYTHONUTF8="1", HF_HUB_DISABLE_PROGRESS_BARS="1")
         with LOCK:
             persist(job)

@@ -140,7 +140,7 @@ const playground = (() => {
       }
       log.replaceChildren()
       if (!chat.turns.length && !chat.pending) {
-        log.innerHTML = `<div class="chatWelcome"><img class="pixel" width="78" alt="" src="/assets/3.png">
+        log.innerHTML = `<div class="chatWelcome"><img class="pixel" width="78" alt="" src="assets/3.png">
           <h3>Chat with ${names[model.family]}</h3>
           <p>${ollama ? "Ask a question or attach a screenshot." : "Your adapter loads when you send the first message."}</p>
           <button class="text" id="example">Try a sample question ${icon("arrow", 16)}</button></div>`

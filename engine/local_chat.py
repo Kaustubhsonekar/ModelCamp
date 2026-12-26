@@ -6,8 +6,7 @@ import os
 import re
 import threading
 
-import model_catalog
-import training
+from . import model_catalog, training
 
 BASES = {key: model[1] for key, model in model_catalog.MODELS.items()}
 RUN_ID = re.compile(r"\d{8}-\d{6}-(" + "|".join(BASES) + r")-[0-9a-f]{6}")
