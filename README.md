@@ -6,11 +6,10 @@
 
 Learn to fine-tune a language model on your Windows PC. Start with a few examples, train a small adapter, then ask the original and trained models the same question side by side.
 
-## Watch the 36-second reel
+## Watch the 36-second Intro
 
 https://github.com/user-attachments/assets/d8d64241-3d01-4dad-bcfa-9f74b1a92d78
 
-[Watch with captions](https://kaustubhsonekar.github.io/ModelCamp/#reel) · [Download MP4](https://kaustubhsonekar.github.io/ModelCamp/assets/modelcamp-reel.mp4) · [Open the demo](https://kaustubhsonekar.github.io/ModelCamp/)
 
 **[Start learning](https://kaustubhsonekar.github.io/ModelCamp/#lesson/1/1)** · **[Plan a run](https://kaustubhsonekar.github.io/ModelCamp/#train)** · [First-run guide](docs/GUIDE.md) · [Model catalog](#model-catalog) · [Command reference](#command-reference) · [Contributing](CONTRIBUTING.md)
 
