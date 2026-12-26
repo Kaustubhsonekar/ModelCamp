@@ -8,6 +8,10 @@ Learn to fine-tune a language model on your Windows PC. Start with a few example
 
 **[▶ Watch the 36-second reel](https://kaustubhsonekar.github.io/ModelCamp/#reel)** · [Download MP4](https://kaustubhsonekar.github.io/ModelCamp/assets/modelcamp-reel.mp4) · [Open the demo](https://kaustubhsonekar.github.io/ModelCamp/)
 
+<video controls preload="metadata" width="100%" poster="https://raw.githubusercontent.com/Kaustubhsonekar/ModelCamp/main/web/assets/modelcamp-reel-cover.png">
+  <source src="https://github.com/Kaustubhsonekar/ModelCamp/raw/refs/heads/main/web/assets/modelcamp-reel.mp4" type="video/mp4">
+</video>
+
 **[Start learning](https://kaustubhsonekar.github.io/ModelCamp/#lesson/1/1)** · **[Plan a run](https://kaustubhsonekar.github.io/ModelCamp/#train)** · [First-run guide](docs/GUIDE.md) · [Model catalog](#model-catalog) · [Command reference](#command-reference) · [Contributing](CONTRIBUTING.md)
 
 In the browser demo, explore 18 lessons, edit and export datasets, and browse [sample answers](https://kaustubhsonekar.github.io/ModelCamp/#playground). Your edits and notes stay in the browser. Install ModelCamp locally for GPU training and live chat.
