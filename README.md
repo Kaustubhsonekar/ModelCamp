@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://kaustubhsonekar.github.io/ModelCamp/#lesson/1/1"><img src="web/assets/readme-learn.png" alt="Start learning" width="20%"></a><a href="https://kaustubhsonekar.github.io/ModelCamp/#train"><img src="web/assets/readme-plan.png" alt="Plan a run" width="15%"></a><a href="#watch-the-36-second-reel"><img src="web/assets/readme-demo.png" alt="Watch the 36-second ModelCamp reel" width="65%"></a>
+  <a href="https://kaustubhsonekar.github.io/ModelCamp/#lesson/1/1"><img src="web/assets/readme-learn.png" alt="Start learning" width="20%"></a><a href="https://kaustubhsonekar.github.io/ModelCamp/#train"><img src="web/assets/readme-plan.png" alt="Plan a run" width="15%"></a><a href="#watch-the-36-second-intro"><img src="web/assets/readme-demo.png" alt="Watch the 36-second ModelCamp intro" width="65%"></a>
 </p>
 
 # ModelCamp
