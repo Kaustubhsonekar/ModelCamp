@@ -22,7 +22,8 @@ From the project folder in PowerShell, run these checks without loading a checkp
 ~~~powershell
 .\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe -m compileall -q modelcamp.py training.py advanced_train.py local_chat.py model_catalog.py r1.py qwen_lab.py share_modelcamp.py
-.\modelcamp.cmd help
+Set-Alias modelcamp "$PWD\modelcamp"
+modelcamp help
 ~~~
 
 Check the PowerShell scripts for parse errors.

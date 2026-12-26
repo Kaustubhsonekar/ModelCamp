@@ -66,16 +66,16 @@ call "%MODELCAMP_PS%" -NoProfile -ExecutionPolicy Bypass -File "%MODELCAMP_START
 exit /b %errorlevel%
 
 :invalid
-echo Run .\modelcamp.cmd help from the project folder for available commands. 1>&2
+echo Run modelcamp help for available commands. 1>&2
 exit /b 2
 
 :help
-echo .\modelcamp.cmd              Start the local engine and open ModelCamp
-echo .\modelcamp.cmd start        Start the local engine without a browser
-echo .\modelcamp.cmd chat         Open the Playground
-echo .\modelcamp.cmd train        Open Advanced Training
-echo .\modelcamp.cmd status       Check the engine, training and sharing
-echo .\modelcamp.cmd public       Create or show a public chat link
-echo .\modelcamp.cmd public-stop  Turn off the public link
-echo .\modelcamp.cmd help         List commands
+echo modelcamp              Start the local engine and open ModelCamp
+echo modelcamp start        Start the local engine without a browser
+echo modelcamp chat         Open the Playground
+echo modelcamp train        Open Advanced Training
+echo modelcamp status       Check the engine, training and sharing
+echo modelcamp public       Create or show a public chat link
+echo modelcamp public-stop  Turn off the public link
+echo modelcamp help         List commands
 exit /b 0

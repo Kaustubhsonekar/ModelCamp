@@ -16,10 +16,11 @@ A **base model** is the original checkpoint. **LoRA** freezes that checkpoint an
 ~~~powershell
 git clone https://github.com/Kaustubhsonekar/ModelCamp.git
 Set-Location .\ModelCamp
-.\modelcamp.cmd help
+Set-Alias modelcamp "$PWD\modelcamp"
+modelcamp help
 ~~~
 
-The last command should list the [local commands](README.md#command-reference). It works before you install Python dependencies. Stay in this folder for the steps below. Once setup is complete, [launch the site](#launch-and-check-the-server) with `.\modelcamp.cmd`.
+The alias lets you type `modelcamp` in this PowerShell window. The last command lists the [local commands](README.md#command-reference) even before you install Python dependencies. Stay in this folder for the steps below. In Windows Command Prompt, you can use `modelcamp` directly from the project folder.
 
 ### Check the project folder
 
@@ -56,14 +57,14 @@ An existing `HF_HUB_CACHE` overrides the hub location. Use the same cache when r
 
 ### Launch and check the server
 
-Open PowerShell in the folder containing [modelcamp.cmd](modelcamp.cmd). Close any earlier lessons-only server with **Ctrl+C** in its terminal first. Only one server can listen on port 8765.
+In each new PowerShell window, open the project folder and run `Set-Alias modelcamp "$PWD\modelcamp"` once. If you started a lessons-only server, close it with **Ctrl+C** in its terminal first. Only one server can listen on port 8765.
 
 ~~~powershell
-.\modelcamp.cmd
-.\modelcamp.cmd status
+modelcamp
+modelcamp status
 ~~~
 
-The first command starts the server in the background and opens [ModelCamp](http://localhost:8765/). The second should report `Local ModelCamp: running`. Run `.\modelcamp.cmd train` to open training settings or `.\modelcamp.cmd chat` to open the Playground. See the [command reference](README.md#command-reference) for all options.
+The first command starts the server in the background and opens [ModelCamp](http://localhost:8765/). The second should report `Local ModelCamp: running`. Run `modelcamp train` to open training settings or `modelcamp chat` to open the Playground. See the [command reference](README.md#command-reference) for all options.
 
 To see server logs in the terminal, launch the server in the foreground with `.\.venv\Scripts\python.exe .\modelcamp.py` instead. Keep that window open. To shut down a foreground server, let training finish or stop it in the run monitor, then press **Ctrl+C** in that terminal.
 
@@ -174,9 +175,9 @@ Open [Playground](http://localhost:8765/#playground) and select the completed ad
 > [!WARNING]
 > Sharing has no login. Anyone with the temporary address can use your GPU and chat with available models, including newly completed adapters. Requests travel through Cloudflare. Keep private prompts, sensitive images, and confidential models off a shared instance.
 
-1. From the project folder, run `.\modelcamp.cmd public` or double-click [Share-ModelCamp.cmd](Share-ModelCamp.cmd) for a QR code. On first use the launcher downloads and verifies a pinned version of `cloudflared`.
+1. From the project folder, run `modelcamp public` or double-click [Share-ModelCamp.cmd](Share-ModelCamp.cmd) for a QR code. On first use the launcher downloads and verifies a pinned version of `cloudflared`.
 2. Open the temporary HTTPS address on the phone. Mobile data works while the PC stays awake and online. The [gateway](share_modelcamp.py) serves the public interface, model list, status, and chat. It blocks training, comparison, datasets, source files, and logs. Chat has a shared limit of 12 requests per minute.
-3. Run `.\modelcamp.cmd public-stop` or double-click [Stop-Sharing.cmd](Stop-Sharing.cmd). Check `.\modelcamp.cmd status` for `Public link: off`. The local server stays available.
+3. Run `modelcamp public-stop` or double-click [Stop-Sharing.cmd](Stop-Sharing.cmd). Check `modelcamp status` for `Public link: off`. The local server stays available.
 
 Avoid forwarding port 8765 directly. Treat the URL, QR code, and status output as sensitive.
 
@@ -187,7 +188,7 @@ Avoid forwarding port 8765 directly. Treat the URL, QR code, and status output a
 | PowerShell cannot find `.\.venv\Scripts\python.exe` | Run `Test-Path .\modelcamp.py` first. In the correct folder, check `Test-Path .\.venv\Scripts\python.exe`. If missing, follow [Set up Python](README.md#1-set-up-python). |
 | `No module named pip` | Run `.\.venv\Scripts\python.exe -m ensurepip --upgrade` and retry the package commands. |
 | CUDA or BF16 check fails | Check `nvidia-smi` and the PyTorch CUDA build in this environment. The card must support BF16. |
-| Port 8765 is busy | Check `.\modelcamp.cmd status` and `Get-NetTCPConnection -LocalPort 8765 -State Listen`. Reuse a running ModelCamp server or close the conflicting application after identifying it. |
+| Port 8765 is busy | Check `modelcamp status` and `Get-NetTCPConnection -LocalPort 8765 -State Listen`. Reuse a running ModelCamp server or close the conflicting application after identifying it. |
 | Start button stays disabled | Check the dataset count, free cache space, and any active training or chat request. Review the message above the button. |
 | GPU memory exhausted | Close other GPU workloads, select NF4, shorten sequences, lower rank, or choose a smaller checkpoint. |
 | Row exceeds context | Check the file and row reported in **Training log**. Shorten the example or increase context if memory permits. |

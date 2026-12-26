@@ -24,10 +24,11 @@ Install [Git for Windows](https://git-scm.com/download/win). Open PowerShell in 
 ~~~powershell
 git clone https://github.com/Kaustubhsonekar/ModelCamp.git
 Set-Location .\ModelCamp
-.\modelcamp.cmd help
+Set-Alias modelcamp "$PWD\modelcamp"
+modelcamp help
 ~~~
 
-The last command lists the available commands. Stay in this folder for setup. If you already cloned the project, open PowerShell in that folder and skip the clone step.
+The alias points to this checkout for the current PowerShell session. If you already cloned the project, open PowerShell in the project folder and run just the last two lines. In Windows Command Prompt, `modelcamp help` works directly from the project folder.
 
 **Just exploring the lessons?** With Python 3.11 installed, run `py -3.11 .\modelcamp.py`. Open [ModelCamp](http://localhost:8765/) and press **Ctrl+C** in the terminal when finished.
 
@@ -55,11 +56,11 @@ Check for `CUDA and BF16 ready: True` before training. See the [setup guide](GUI
 
 ### 2. Start ModelCamp
 
-After setup, run the local launcher from the cloned `ModelCamp` folder. On future visits, open PowerShell in that folder and run the same command.
+After setup, use the same PowerShell window. In a new window, open the `ModelCamp` folder and run `Set-Alias modelcamp "$PWD\modelcamp"` first.
 
 ~~~powershell
-.\modelcamp.cmd
-.\modelcamp.cmd status
+modelcamp
+modelcamp status
 ~~~
 
 The first command starts the server in the background and opens [localhost:8765](http://localhost:8765/). The second should report `Local ModelCamp: running`. You can also double-click [Open-ModelCamp.cmd](Open-ModelCamp.cmd) in File Explorer.
@@ -91,18 +92,18 @@ NF4 compresses the weights when loading them onto the GPU. For an uncached model
 
 ## Command reference
 
-Run these commands from the project folder. The `.\` prefix tells PowerShell to use the launcher in the current directory. No PATH changes are needed.
+Use these commands in Command Prompt from the project folder, or in PowerShell with the [session alias](#clone-from-github). Neither option changes PATH.
 
 | Command | Action |
 | --- | --- |
-| `.\modelcamp.cmd` | Start the server and open the site |
-| `.\modelcamp.cmd start` | Start the server without opening a browser |
-| `.\modelcamp.cmd train` | Open training settings |
-| `.\modelcamp.cmd chat` | Open the Playground |
-| `.\modelcamp.cmd status` | Check the server, active run, and public link |
-| `.\modelcamp.cmd public` | Create or show a temporary public chat link |
-| `.\modelcamp.cmd public-stop` | Turn off sharing and keep the local server running |
-| `.\modelcamp.cmd help` | List commands |
+| `modelcamp` | Start the server and open the site |
+| `modelcamp start` | Start the server without opening a browser |
+| `modelcamp train` | Open training settings |
+| `modelcamp chat` | Open the Playground |
+| `modelcamp status` | Check the server, active run, and public link |
+| `modelcamp public` | Create or show a temporary public chat link |
+| `modelcamp public-stop` | Turn off sharing and keep the local server running |
+| `modelcamp help` | List commands |
 
 > [!WARNING]
 > [Mobile sharing](GUIDE.md#mobile-access) uses an unauthenticated Cloudflare Quick Tunnel. Anyone with the URL can chat with available models and use your GPU. Keep sensitive adapters private and close the tunnel when finished. Keep port 8765 on loopback.
