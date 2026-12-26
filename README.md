@@ -19,11 +19,10 @@ The server listens on `127.0.0.1:8765`. Training uses your GPU. Base weights sta
 
 ### Clone from GitHub
 
-Install [Git for Windows](https://git-scm.com/download/win). On the GitHub repository page, choose **Code → HTTPS** and copy the URL. Open PowerShell in the folder where you keep projects. Paste the URL when prompted.
+Install [Git for Windows](https://git-scm.com/download/win). Open PowerShell in the folder where you keep projects.
 
 ~~~powershell
-$repoUrl = Read-Host 'GitHub HTTPS URL'
-git clone $repoUrl ModelCamp
+git clone https://github.com/Kaustubhsonekar/ModelCamp.git
 Set-Location .\ModelCamp
 .\modelcamp.cmd help
 ~~~

@@ -11,12 +11,10 @@ A **base model** is the original checkpoint. **LoRA** freezes that checkpoint an
 ### Clone from GitHub
 
 1. Install [Git for Windows](https://git-scm.com/download/win) and open a new PowerShell window. Run `git --version` to confirm Git is available.
-2. On the repository's GitHub page, select **Code → HTTPS** and copy the clone URL. For a private repository, sign in with an account that has access if Git prompts you.
-3. Open PowerShell in the parent folder where you want to create `ModelCamp`. Run the following commands, pasting the URL at the prompt.
+2. Open PowerShell in the parent folder where you want to create `ModelCamp` and run the following commands.
 
 ~~~powershell
-$repoUrl = Read-Host 'GitHub HTTPS URL'
-git clone $repoUrl ModelCamp
+git clone https://github.com/Kaustubhsonekar/ModelCamp.git
 Set-Location .\ModelCamp
 .\modelcamp.cmd help
 ~~~
