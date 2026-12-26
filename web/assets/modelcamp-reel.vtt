@@ -1,58 +1,61 @@
 WEBVTT
 
-00:00:00.258 --> 00:00:01.708
-Why does training one model
+00:00:00.265 --> 00:00:02.040
+Wait... all these tools,
 
-00:00:01.708 --> 00:00:03.137
-take so many tools?
+00:00:02.080 --> 00:00:03.482
+just to train one model?
 
-00:00:03.423 --> 00:00:05.564
-With ModelCamp, you can fine-tune AI
+00:00:03.869 --> 00:00:04.722
+What if you could do it all
 
-00:00:05.564 --> 00:00:07.313
-right on your Windows PC.
+00:00:04.722 --> 00:00:05.715
+on your own PC?
 
-00:00:07.585 --> 00:00:08.742
-Let's say you want to sort
+00:00:06.074 --> 00:00:07.139
+Meet ModelCamp!
 
-00:00:08.742 --> 00:00:10.504
-customer support tickets.
+00:00:07.538 --> 00:00:08.812
+Imagine teaching AI
 
-00:00:10.790 --> 00:00:13.270
-When someone says, "I was charged twice,"
+00:00:08.812 --> 00:00:10.370
+to sort your support tickets.
 
-00:00:13.436 --> 00:00:14.693
-you label it billing.
+00:00:10.739 --> 00:00:12.874
+"Oh no, I was charged twice!"
 
-00:00:14.992 --> 00:00:16.588
-Pick a model like DeepSeek,
+00:00:13.232 --> 00:00:14.550
+That's a billing issue.
 
-00:00:16.588 --> 00:00:19.108
-then train a small adapter on your GPU.
+00:00:14.839 --> 00:00:16.642
+Choose DeepSeek, then train
 
-00:00:19.380 --> 00:00:20.757
-How well did it learn?
+00:00:16.642 --> 00:00:18.729
+a small adapter on your GPU.
 
-00:00:21.043 --> 00:00:22.991
-Give both models a new ticket.
+00:00:19.067 --> 00:00:20.686
+Now for the fun part.
 
-00:00:23.277 --> 00:00:24.707
-Compare their replies,
+00:00:21.074 --> 00:00:23.186
+Give both models a brand new ticket.
 
-00:00:24.992 --> 00:00:26.661
-then chat in the Playground.
+00:00:23.524 --> 00:00:24.277
+Did it work?
 
-00:00:26.947 --> 00:00:28.795
-You can also try meeting summaries
+00:00:24.771 --> 00:00:26.040
+Compare their answers!
 
-00:00:28.795 --> 00:00:30.026
-or study guides.
+00:00:26.379 --> 00:00:27.713
+Then try meeting summaries
 
-00:00:30.311 --> 00:00:32.379
-Try the free browser demo today,
+00:00:27.713 --> 00:00:29.344
+or build your own study guide.
 
-00:00:32.452 --> 00:00:34.021
-and run ModelCamp locally
+00:00:29.682 --> 00:00:30.916
+Ready to give it a shot?
 
-00:00:34.021 --> 00:00:35.292
-to train and chat.
+00:00:31.239 --> 00:00:32.437
+Try the free demo,
+
+00:00:32.574 --> 00:00:35.165
+then train and chat locally with ModelCamp!
