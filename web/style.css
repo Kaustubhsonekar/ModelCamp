@@ -773,8 +773,13 @@ textarea {
   width: 100%;
 }
 label textarea,
-label input {
+label input,
+label select {
   margin-top: 7px;
+}
+.form label select {
+  display: block;
+  width: 100%;
 }
 textarea {
   resize: vertical;

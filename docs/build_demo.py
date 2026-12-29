@@ -18,8 +18,7 @@ def build():
     assets = SITE / "assets"
     assets.mkdir()
     for filename in ["dm-sans.woff2", "space.woff2", "OFL.txt", "OFL-space.txt",
-                     "logo.png", "alpine.png", "modelcamp-reel.mp4",
-                     "modelcamp-reel-cover.png", "modelcamp-reel.vtt",
+                     "logo.png", "alpine.png",
                      *(f"{i}.png" for i in range(1, 7))]:
         copyfile(WEB / "assets" / filename, assets / filename)
     for filename in ["style.css", "app.js", "course.js"]:

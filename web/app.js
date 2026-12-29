@@ -93,7 +93,6 @@
  <div class="actions"><a class="primary" href="${lessonURL(start, n < 0 ? 0 : undefined)}">${n < 0 ? "Review course" : Object.keys(last).length ? "Resume learning" : "Start learning"} ${icon("arrow", 20)}</a>
  ${demo ? '<a class="secondary" href="#train">Plan a run</a>' : `<span class="meta">${icon("learn")}18 lessons</span><span class="meta">${icon("time")}1h 26m</span>`}</div>
  </div>
- ${demo ? `<a class="watch-reel secondary" href="#reel">${icon("play", 17)} Watch reel · 0:36</a>` : ""}
  </section>
  <div class="sectiontitle"><h2>Learning path</h2><div class="progress"><div aria-hidden="true">${course.map((_, i) => `<i class="${i < finished.length ? "full" : ""}"></i>`).join("")}</div>${finished.length} of 6 complete</div></div>
  <section class="grid">${course
@@ -514,7 +513,6 @@
       else if (page === "datasets") await datasets(n)
       else if (page === "train") await trainingPage({ view, top, icon, load, keep, esc, cmd }, n)
       else if (page === "playground") await playground({ view, top, icon, slider, load, keep, toast, sample, esc }, n)
-      else if (demo && page === "reel") reelPage({ view, icon })
       else if (page === "resources") resources()
       else home()
     } catch (err) {
