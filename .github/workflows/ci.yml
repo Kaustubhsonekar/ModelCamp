@@ -1,0 +1,35 @@
+name: Test ModelCamp
+on:
+  push:
+    branches: [test, main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check Python syntax
+        run: python -m py_compile modelcamp.py qwen_lab.py r1.py engine/*.py docs/build_demo.py tests/test_pipeline.py
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Check JavaScript syntax
+        run: for script in web/*.js docs/demo/*.js; do node --check "$script"; done
+      - name: Verify Pages demo build
+        run: |
+          python docs/build_demo.py
+          for script in _site/*.js; do node --check "$script"; done
+          rm -rf _site
