@@ -13,7 +13,7 @@ from pathlib import Path
 
 from modelcamp import Handler, PORT, SITE
 
-STATE = Path(os.environ["LOCALAPPDATA"]) / "ModelCamp"
+STATE = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / ".local" / "share")) / "ModelCamp"
 TUNNEL = STATE / "cloudflared-2026.12.2.exe"
 STATIC = {"/app.js", "/course.js", "/chat.js", "/style.css", "/chat.css", "/train.css",
           "/assets/logo.png", "/assets/alpine.png", "/assets/dm-sans.woff2", "/assets/space.woff2",
@@ -53,12 +53,12 @@ class PublicHandler(Handler):
             f = SITE / path[1:]
             mime = {".js": "text/javascript", ".woff2": "font/woff2"}.get(f.suffix)
             return self.reply(f.read_bytes(), mime or mimetypes.guess_type(f.name)[0])
-        if path in ("/api/chat/models", "/api/status"):
+        if path in ("/api/chat/models", "/api/status", "/api/metrics"):
             return self.forward(path)
         return self.reply({"error": "Unavailable on the public site."}, code=404)
 
     def do_POST(self):
-        if (not self.allowed() or self.path != "/api/chat"
+        if (not self.allowed() or self.path not in ("/api/chat", "/api/chat/stream")
                 or self.headers.get("Origin") != "https://" + self.server.host
                 or self.headers.get_content_type() != "application/json"):
             return self.reply({"error": "Unavailable on the public site."}, code=403)
@@ -83,9 +83,50 @@ class PublicHandler(Handler):
             body = self.rfile.read(size)
             if len(body) != size:
                 return self.reply({"error": "Incomplete message."}, code=400)
-            self.forward("/api/chat", body)
+            if self.path == "/api/chat/stream":
+                self.forward_stream(self.path, body)
+            else:
+                self.forward("/api/chat", body)
         finally:
             chat_slot.release()
+
+    def forward_stream(self, path, body):
+        conn = http.client.HTTPConnection("127.0.0.1", PORT, timeout=245)
+        started_sse = False
+        try:
+            conn.request("POST", path, body, {
+                "Origin": f"http://127.0.0.1:{PORT}", "Content-Type": "application/json"})
+            response = conn.getresponse()
+            ctype = response.getheader("Content-Type") or ""
+            if response.status != 200 or "text/event-stream" not in ctype:
+                raw = response.read()
+                try:
+                    data = json.loads(raw)
+                except ValueError:
+                    data = {"error": "The model is unavailable. Please try again later."}
+                if response.status >= 500:
+                    return self.reply({"error": "The model is unavailable. Please try again later."}, code=503)
+                return self.reply(data, code=response.status)
+            started_sse = True
+            self._begin_sse()
+            while True:
+                line = response.readline()
+                if not line:
+                    break
+                self.wfile.write(line)
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            return
+        except (OSError, http.client.HTTPException):
+            if started_sse:
+                try:
+                    self._send_sse({"error": "The model is unavailable. Please try again later."})
+                except OSError:
+                    pass
+                return
+            return self.reply({"error": "The model is unavailable. Please try again later."}, code=503)
+        finally:
+            conn.close()
 
     def forward(self, path, body=None):
         conn = http.client.HTTPConnection("127.0.0.1", PORT, timeout=245 if body else 6)

@@ -4,8 +4,12 @@ $state = Join-Path $env:LOCALAPPDATA 'ModelCamp'
 $link = Join-Path $state 'public-url.txt'
 $worker = Join-Path $PSScriptRoot 'share_modelcamp.py'
 $python = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
+if (!(Test-Path -LiteralPath $python)) {
+    $python = (Get-Command python.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty Source)
+}
+if (!$python) { throw 'Python 3.11 is required. Install Python or create .venv first.' }
 $running = Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object {
-    $_.ExecutablePath -eq $python -and $_.CommandLine.Contains($worker)
+    $_.CommandLine -match 'share_modelcamp\.py'
 }
 if ($Stop) {
     if ($running) {
@@ -22,6 +26,12 @@ if ($Stop) {
     return
 }
 & (Join-Path $PSScriptRoot 'Start-ModelCamp.ps1')
+$sameCheckout = $running | Where-Object { $_.CommandLine.Contains($worker) }
+if ($running -and !$sameCheckout) {
+    New-Item -Path (Join-Path $state 'stop') -ItemType File -Force | Out-Null
+    $running | ForEach-Object { Wait-Process -Id $_.ProcessId -Timeout 15 -ErrorAction SilentlyContinue }
+    $running = $null
+}
 if (!$running) {
     $exe = Join-Path $state 'cloudflared-2026.12.2.exe'
     if (!(Test-Path -LiteralPath $exe)) {

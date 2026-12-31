@@ -12,6 +12,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import modelcamp
+import share_modelcamp
 from docs import build_demo
 from engine import export_gguf, local_chat, model_catalog, training
 
@@ -223,6 +224,73 @@ class TestExportAndChat(unittest.TestCase):
             self.assertIn(".import-tab.active", css)
             self.assertIn(".hf-box", css)
             self.assertIn('upload: "Uploaded JSONL"', demo_js)
+
+    def test_public_handler_streams_chat_and_blocks_training(self):
+        import threading
+        import urllib.error
+        import urllib.request
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+        class FakeLocalModelCamp(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_POST(self):
+                size = int(self.headers.get("Content-Length", "0"))
+                self.rfile.read(size)
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(b'data: {"delta": "Hi"}\n\n')
+                self.wfile.flush()
+                self.wfile.write(
+                    b'data: {"done": true, "result": {"answer": "Hi", "tokens": 1, '
+                    b'"temperature": 0.0, "reasoning": false, "truncated": false}}\n\n'
+                )
+                self.wfile.flush()
+
+        with (
+            ThreadingHTTPServer(("127.0.0.1", 0), FakeLocalModelCamp) as upstream,
+            ThreadingHTTPServer(("127.0.0.1", 0), share_modelcamp.PublicHandler) as srv,
+        ):
+            srv.host = "example.trycloudflare.com"
+            threading.Thread(target=upstream.serve_forever, daemon=True).start()
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            try:
+                with mock.patch.object(share_modelcamp, "PORT", upstream.server_port):
+                    req = urllib.request.Request(
+                        f"http://127.0.0.1:{srv.server_port}/api/chat/stream",
+                        data=b'{"model":"ollama","prompt":"hi"}',
+                        headers={
+                            "Host": srv.host,
+                            "Origin": "https://" + srv.host,
+                            "Content-Type": "application/json",
+                        },
+                        method="POST",
+                    )
+                    with urllib.request.urlopen(req, timeout=5) as resp:
+                        self.assertEqual(resp.status, 200)
+                        self.assertIn("text/event-stream", resp.headers.get("Content-Type", ""))
+                        text = resp.read().decode("utf-8")
+                        self.assertIn('"delta": "Hi"', text)
+                        self.assertIn('"done": true', text)
+
+                blocked = urllib.request.Request(
+                    f"http://127.0.0.1:{srv.server_port}/api/training/start",
+                    data=b"{}",
+                    headers={
+                        "Host": srv.host,
+                        "Origin": "https://" + srv.host,
+                        "Content-Type": "application/json",
+                    },
+                    method="POST",
+                )
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(blocked, timeout=5)
+                self.assertEqual(ctx.exception.code, 403)
+            finally:
+                srv.shutdown()
+                upstream.shutdown()
 
 
 if __name__ == "__main__":
