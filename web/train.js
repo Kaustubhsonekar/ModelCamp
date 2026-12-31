@@ -3,7 +3,8 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
     practice: "Qwen practice",
     apps: "Application security",
     fixes: "SecureCodePairs",
-    upload: "Upload JSONL",
+    upload: "Uploaded JSONL",
+    huggingface: "Hugging Face dataset",
   }
   view.innerHTML = "<p>Checking model files and disk space…</p>"
   const loadingPage = view.firstChild
@@ -12,7 +13,7 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
   const models = Object.fromEntries(Object.entries(catalog.models).map(([id, m]) => [id, m.name]))
   const source = Object.hasOwn(sets, initial) ? initial : load("trainSource", "apps")
   const model = initial === "practice" ? "qwen" : load("trainModel", "deepseek")
-  const mixKeys = ["apps", "fixes", "practice"]
+  const mixKeys = ["apps", "fixes", "practice", "upload", "huggingface"]
   view.innerHTML =
     top(
       "Local GPU · LoRA & QLoRA",
@@ -25,6 +26,11 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
  <div class="between"><h3>Run settings</h3><span class="chip" id="method"></span></div>
  <fieldset id="settings">
  <label>Base model<select id="base">${options(models, model)}</select></label>
+ <details class="hf-box"><summary>Load any Hugging Face open-source model</summary>
+  <div class="hf-row"><input id="hfModelInput" type="text" placeholder="e.g. Qwen/Qwen2.5-Coder-7B-Instruct or search…" maxlength="120">
+  <button type="button" id="hfModelSearch" class="secondary">Search / Inspect</button></div>
+  <div id="hfModelResults" class="hf-results"></div>
+ </details>
  <small id="modelTip"></small>
  <div class="pair"><label>Weight precision<select id="precision"></select></label>
  <label>Context length<select id="context">${options({512:"512 tokens",1024:"1,024 tokens",2048:"2,048 tokens",4096:"4,096 tokens"},1024)}</select></label></div>
@@ -42,6 +48,8 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
  <label>Epochs<select id="epochs">${options({1:1,2:2,3:3,4:4,5:5},1)}</select></label>
  <label>Rows / step<select id="accum">${options({1:1,2:2,4:4,8:8,16:16},4)}</select></label>
  <label>Validation<select id="validation">${options({0:"Off",5:"5%",10:"10%",20:"20%"},10)}</select></label></div>
+ <div class="pair"><label>LoRA targets<select id="targetScope">${options({"all-linear":"All linear (attn + MLP)",attention:"Attention only"},"all-linear")}</select></label>
+ <label>LR schedule<select id="scheduler">${options({cosine:"Cosine + warmup",constant:"Constant"},"cosine")}</select></label></div>
  <small id="evalTip"></small>
  <details class="guide"><summary>How to choose settings</summary>
  <p>Rank sets the size of the adapter. Alpha divided by rank scales its updates. Start with automatic alpha and change one setting at a time.</p>
@@ -124,20 +132,30 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
   const number = (key) => Number($(key).value)
   const alpha = () => $("alpha").value === "auto" ? 2 * number("rank") : number("alpha")
   const mixes = [...$("mix").querySelectorAll("input")]
+  function updateModelTip(spec) {
+    if (!spec) return
+    const mode = $("precision").value
+    const vramVal = spec.vram ? (spec.vram[mode] ?? spec.vram.nf4) : null
+    const vramInfo = vramVal != null ? ` · Est. VRAM ~${vramVal} GB` : ""
+    const highRisk = vramVal != null ? vramVal >= 12 : spec.size >= 28
+    $("modelTip").textContent = (spec.vision ? "Text and images" : "Text only") +
+      (spec.cached ? " · Weights cached" : " · Download ~" + spec.size + " GB") +
+      vramInfo + " · " + catalog.free + " GB free on cache drive." +
+      (highRisk ? " High risk of running out of GPU memory on a 12 GB card." : "")
+  }
   function baseChanged() {
     const key = $("base").value, spec = catalog.models[key]
-    keep("trainModel", key)
+    if (!spec) return
+    if (!spec.custom) keep("trainModel", key)
     $("precision").innerHTML = spec.modes.map(m =>
       `<option value="${m}">${m === "bf16" ? "BF16 · LoRA" : "4-bit NF4 · QLoRA"}</option>`).join("")
     $("accum").value = key.startsWith("deepseek") ? "8" : "4"
-    $("modelTip").textContent = (spec.vision ? "Text and images" : "Text only") +
-      (spec.cached ? " · Weights cached" : " · First use downloads about " + spec.size + " GB") +
-      " · " + catalog.free + " GB free on cache drive." +
-      (key === "qwen14" ? " High risk of running out of GPU memory on a 12 GB card." : "")
     describe()
   }
   function describe() {
     const spec = catalog.models[$("base").value]
+    if (!spec) return
+    updateModelTip(spec)
     $("method").textContent = $("precision").value === "bf16" ? "LoRA · BF16" : "QLoRA · 4-bit"
     const pct = number("validation")
     const held = pct && rows.length ? Math.max(1, Math.round(rows.length * pct / 100)) : 0
@@ -162,6 +180,7 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
     buttons()
   }
   async function readData(key) {
+    if (key === "huggingface") return load("data.huggingface", [])
     if (key !== "upload") {
       const edits = load("data." + key, null)
       if (edits) return edits
@@ -170,7 +189,7 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
       return response.json()
     }
     const file = $("upload").files[0]
-    if (!file) return []
+    if (!file) return load("data.upload", [])
     if (file.size > 24 * 1024 * 1024) throw Error("Upload up to 24 MB of JSONL.")
     return (await file.text()).split(/\r?\n/).flatMap((line, n) => {
       if (!line.trim()) return []
@@ -185,11 +204,12 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
   }
   async function selectData() {
     const ticket = ++version, key = $("dataSelect").value
-    const uploaded = key === "upload"
+    const uploaded = key === "upload", isHf = key === "huggingface"
     if (!uploaded) keep("trainSource", key)
     $("uploadLabel").hidden = !uploaded
-    $("edit").hidden = uploaded
+    $("edit").hidden = false
     $("edit").href = "#datasets/" + key
+    $("edit").textContent = isHf ? "Import / edit HF data ↗" : uploaded ? "Import / edit JSONL ↗" : "Edit data ↗"
     for (const box of mixes) {
       box.parentNode.hidden = box.value === key
       if (box.value === key) box.checked = false
@@ -205,10 +225,24 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
       const groups = await Promise.all(sources.map(readData))
       if (ticket !== version) return
       if (groups.some(g => !Array.isArray(g) || !g.length))
-        throw Error(uploaded ? "Choose a nonempty JSONL file." : "A selected dataset is empty.")
+        throw Error(
+          sources.includes("upload") && !$("upload").files[0] && !load("data.upload", []).length
+            ? "No JSONL uploaded yet. Choose a file here or open Datasets → Import dataset."
+            : sources.includes("huggingface") && !load("data.huggingface", []).length
+              ? "No Hugging Face dataset loaded yet. Open Datasets → Import dataset to fetch a sample."
+              : "A selected dataset is empty."
+        )
       if (groups.reduce((n, g) => n + g.length, 0) > 10000) throw Error("Choose up to 10,000 rows in total.")
-      $("mixInfo").textContent = groups.map((g, i) => sets[sources[i]] + " · " + g.length +
-        (sources[i] !== "upload" && load("data." + sources[i], null) ? " (edited)" : "")).join("  +  ")
+      const hfRepo = load("data.huggingface.repo", "")
+      const upName = $("upload").files[0]?.name || load("data.upload.name", "")
+      $("mixInfo").textContent = groups.map((g, i) => {
+        const srcKey = sources[i]
+        const title =
+          srcKey === "huggingface" && hfRepo ? `Hugging Face (${hfRepo})`
+          : srcKey === "upload" && upName ? `Uploaded (${upName})`
+          : sets[srcKey]
+        return title + " · " + g.length + (srcKey !== "upload" && srcKey !== "huggingface" && load("data." + srcKey, null) ? " (edited)" : "")
+      }).join("  +  ")
       rows = groups.flat()
       imgNames = [...new Set(rows.filter(x => x?.image).map(x => String(x.image).split(/[\\/]/).pop()))]
     } catch (e) {
@@ -224,10 +258,57 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
       }
     }
   }
+  function addCatalogModel(spec) {
+    catalog.models[spec.repo] = spec
+    models[spec.repo] = spec.name
+    if (![...$("base").options].some(o => o.value === spec.repo))
+      $("base").add(new Option(spec.name, spec.repo))
+    $("base").value = spec.repo
+    baseChanged()
+  }
+  $("hfModelSearch").onclick = async () => {
+    const q = $("hfModelInput").value.trim()
+    const box = $("hfModelResults")
+    if (!q) { box.textContent = "Enter a Hugging Face repo ID or search term."; return }
+    box.textContent = "Querying Hugging Face Hub…"
+    try {
+      if (/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(q)) {
+        const r = await fetch("/api/hf/model?repo=" + encodeURIComponent(q))
+        const spec = await r.json()
+        if (!r.ok) throw Error(spec.error || "Could not inspect model.")
+        addCatalogModel(spec)
+        box.textContent = `Selected ${spec.repo} (~${spec.size} GB download, ~${spec.vram.nf4} GB NF4 VRAM).`
+        return
+      }
+      const r = await fetch("/api/hf/models?q=" + encodeURIComponent(q) + "&limit=8")
+      const data = await r.json()
+      if (!r.ok) throw Error(data.error || "Search failed.")
+      if (!data.models?.length) { box.textContent = "No matching text-generation models found."; return }
+      box.innerHTML = data.models.map(m =>
+        `<button type="button" class="hf-item" data-repo="${esc(m.id)}"><b>${esc(m.id)}</b><small>~${m.size} GB · NF4 ~${m.vram.nf4} GB VRAM${m.cached ? " · Cached" : ""}${m.gated ? " · Gated" : ""}</small></button>`
+      ).join("")
+      box.querySelectorAll(".hf-item").forEach(btn => {
+        btn.onclick = async () => {
+          btn.disabled = true
+          try {
+            const resp = await fetch("/api/hf/model?repo=" + encodeURIComponent(btn.dataset.repo))
+            const spec = await resp.json()
+            if (!resp.ok) throw Error(spec.error || "Could not load model.")
+            addCatalogModel(spec)
+            box.textContent = `Selected ${spec.repo}.`
+          } catch (err) {
+            box.textContent = err.message
+          }
+        }
+      })
+    } catch (e) {
+      box.textContent = e.message
+    }
+  }
   $("base").onchange = baseChanged
   $("dataSelect").onchange = $("upload").onchange = selectData
   for (const box of mixes) box.onchange = selectData
-  for (const x of ["images", "rank", "alpha", "lr", "epochs", "accum", "context", "validation", "precision"])
+  for (const x of ["images", "rank", "alpha", "lr", "epochs", "accum", "context", "validation", "precision", "targetScope", "scheduler"])
     $(x).onchange = describe
   baseChanged()
   function imageBytes(file) {
@@ -255,12 +336,15 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
       const result = await api("/start", {
         model: $("base").value,
         dataset: $("dataSelect").value,
+        hf_dataset: sources.includes("huggingface") ? load("data.huggingface.repo", "") : "",
         sources,
         precision: $("precision").value,
         context: number("context"),
         alpha: alpha(),
         accum: number("accum"),
         validation: number("validation"),
+        target_scope: $("targetScope").value,
+        scheduler: $("scheduler").value,
         rank: Number($("rank").value),
         epochs: Number($("epochs").value),
         lr: Number($("lr").value),
@@ -321,7 +405,7 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
     $("run").hidden = false
     $("state").textContent = job.state
     $("state").className = "chip " + job.state
-    $("runTitle").textContent = models[job.model] + " · " + sourceNames(job)
+    $("runTitle").textContent = (models[job.model] || job.model_name || job.model) + " · " + sourceNames(job)
     $("runtext").textContent =
       job.count +
       (job.count === 1 ? " row" : " rows") +
@@ -358,9 +442,26 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
       if (job.state === "completed") {
         $("savedRun").innerHTML = `<h4>Saved adapter</h4><p>${esc(path)}</p>
           <div class="between"><a class="primary" href="#playground/${esc(job.id)}">Chat with this model ${icon("arrow")}</a>
-          <button id="compareRun" class="text">Compare with base ↓</button></div>`
+          <button id="compareRun" class="text">Compare with base ↓</button></div>
+          <div class="export-bar"><input id="exportName" type="text" value="modelcamp-${esc(job.id.slice(-6))}:latest" placeholder="ollama-name:latest" aria-label="Ollama model name">
+          <button id="exportOllama" class="secondary">Merge &amp; Export to Ollama (Q4_K_M)</button></div>
+          <small id="exportStatus" role="status"></small>`
+        $("exportOllama").onclick = async () => {
+          const name = $("exportName").value.trim()
+          if (!name) return
+          $("exportOllama").disabled = true
+          $("exportStatus").textContent = "Merging LoRA weights and registering in Ollama (Q4_K_M)…"
+          try {
+            const res = await api("/export", { id: job.id, ollama_name: name, quant: "q4_k_m" })
+            $("exportStatus").textContent = res.note
+          } catch (e) {
+            $("exportStatus").textContent = e.message
+          } finally {
+            $("exportOllama").disabled = false
+          }
+        }
         if (["deepseek","qwen"].includes(job.model) && !(job.model === "deepseek" && job.precision === "nf4"))
-          $("savedRun").innerHTML += `<details><summary>Try it in PowerShell</summary>${cmd(`.\\.venv\\Scripts\\python.exe .\\${script} --adapter '.\\${adapter}'${job.model === "deepseek" ? " --direct" : ""} --ask "What is the purpose of checking document ownership?"`)}</details>`
+          $("savedRun").insertAdjacentHTML("beforeend", `<details><summary>Try it in PowerShell</summary>${cmd(`.\\.venv\\Scripts\\python.exe .\\${script} --adapter '.\\${adapter}'${job.model === "deepseek" ? " --direct" : ""} --ask "What is the purpose of checking document ownership?"`)}</details>`)
         $("compareRun").onclick = () => {
           if (comparing) return
           chooseAdapter(job.id)
@@ -373,7 +474,7 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
       $("records").innerHTML = jobs
         .map(
           (j) =>
-            `<button class="record ${j.id === job.id ? "chosen" : ""}"><span>${esc(models[j.model])} · ${esc(sourceNames(j))}</span><small>${new Date(j.started * 1000).toLocaleString()}</small><b>${esc(j.state)}</b></button>`,
+            `<button class="record ${j.id === job.id ? "chosen" : ""}"><span>${esc(models[j.model] || j.model_name || j.model)} · ${esc(sourceNames(j))}</span><small>${new Date(j.started * 1000).toLocaleString()}</small><b>${esc(j.state)}</b></button>`,
         )
         .join("")
       $("records")
@@ -399,11 +500,11 @@ async function trainingPage({ view, top, icon, load, keep, esc, cmd }, initial) 
     if (signature === registry || comparing) return
     const response = await fetch("/api/chat/models")
     if (!response.ok) return
-    adapters = (await response.json()).filter(m => m.id !== "ollama")
+    adapters = (await response.json()).filter(m => m.family !== "ollama")
     registry = signature
     const menu = $("compareModel")
     menu.replaceChildren()
-    for (const m of adapters) menu.add(new Option(models[m.family] + " · " + m.id, m.id))
+    for (const m of adapters) menu.add(new Option((m.label || models[m.family] || m.family) + " · " + m.id, m.id))
     chooseAdapter(selected || menu.value)
     if (!adapters.length) $("compareStatus").textContent = "Finish a run to compare answers."
   }

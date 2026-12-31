@@ -396,6 +396,21 @@ main.wrap {
   --tint: #d5f5f8;
   --toneink: #175860;
 }
+.accent6 {
+  --tone: #f8c6d8;
+  --tint: #fde4ee;
+  --toneink: #7d2448;
+}
+.accent7 {
+  --tone: #cdeca8;
+  --tint: #e8f7d5;
+  --toneink: #325915;
+}
+.accent8 {
+  --tone: #c7d2ff;
+  --tint: #e4e9ff;
+  --toneink: #2c3e8c;
+}
 .card,
 .panel {
   border: var(--border);
@@ -1314,4 +1329,62 @@ select {
   .actions .meta:last-child {
     display: none;
   }
+}
+.hf-box {
+  padding: 12px 14px;
+  border: 1px solid var(--soft);
+  border-radius: 10px;
+  background: var(--light);
+  font-size: 14px;
+}
+.hf-box summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.hf-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.hf-row input {
+  flex: 1 1 200px;
+}
+.hf-pick {
+  display: inline-flex;
+  vertical-align: baseline;
+}
+.import-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.import-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1.5px solid var(--soft);
+  border-radius: 9px;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 650;
+}
+.import-tab:hover {
+  border-color: var(--line);
+}
+.import-tab.active {
+  background: #ffe08a;
+  color: #142637;
+  border-color: #17262f;
+  box-shadow: 0 2px 0 #17262f;
+}
+.import-append {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
 }

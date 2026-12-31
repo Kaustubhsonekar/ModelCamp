@@ -1,17 +1,21 @@
 // Conversations live in this tab. Only explicit notebook saves go to local storage.
 const playground = (() => {
   const chats = new Map()
-  const datasets = { apps: "Application security", fixes: "SecureCodePairs", practice: "Qwen practice", upload: "Uploaded data" }
+  const datasets = { apps: "Application security", fixes: "SecureCodePairs", practice: "Qwen practice", upload: "Uploaded data", huggingface: "Hugging Face dataset" }
   const names = { deepseek: "DeepSeek R1 · 1.5B", deepseek7: "DeepSeek R1 · 7B",
-    qwen: "Qwen3.5 · 4B", qwen8: "Qwen3 · 8B", qwen14: "Qwen3 · 14B", ollama: "Qwen3.5 · Ollama" }
+    qwen: "Qwen3.5 · 4B", qwen8: "Qwen3 · 8B", qwen14: "Qwen3 · 14B", qwen25coder7: "Qwen2.5 Coder · 7B", ollama: "Ollama" }
   let selected
+  function displayName(model) {
+    if (model.family === "ollama") return model.ollama_name || model.label || "Ollama"
+    return model.label || names[model.family] || model.family
+  }
   function label(model) {
-    if (model.id === "ollama") return "Qwen3.5 · Ollama / my-ai:latest"
+    if (model.family === "ollama") return "Ollama · " + (model.ollama_name || "my-ai:latest")
     if (model.id === "security-lora") return "DeepSeek R1 · security-lora"
     const date = new Date(model.started * 1000).toLocaleString([], {
       month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
     })
-    return names[model.family] + " · Rank " + model.rank + " · " + date
+    return displayName(model) + " · Rank " + model.rank + " · " + date
   }
 
   return async function ({ view, top, icon, slider, load, keep, toast, sample, esc }, requested) {
@@ -41,7 +45,8 @@ const playground = (() => {
     }
     const chat = chats.get(selected)
     const vision = model.vision
-    const ollama = model.id === "ollama"
+    const ollama = model.family === "ollama"
+    const modelName = displayName(model)
     panel.innerHTML = `
       <div class="chatTop">
         <div class="modelSelect"><label for="chatModel">Model</label>
@@ -64,7 +69,7 @@ const playground = (() => {
         </div>
         <div id="chatError" class="danger" role="alert"></div>
         <div id="attachment"></div>
-        <textarea id="prompt" rows="2" maxlength="4000" aria-label="Message" placeholder="Message ${names[model.family]}…"></textarea>
+        <textarea id="prompt" rows="2" maxlength="4000" aria-label="Message" placeholder="Message ${esc(modelName)}…"></textarea>
         <div class="between">
           <label class="secondary file" ${vision ? "" : "hidden"}>${icon("image")} Attach image<input aria-label="Attach image" type="file" id="image" accept="image/png,image/jpeg"></label>
           <small class="keyHint">Enter to send · Shift + Enter for a new line</small>
@@ -141,7 +146,7 @@ const playground = (() => {
       log.replaceChildren()
       if (!chat.turns.length && !chat.pending) {
         log.innerHTML = `<div class="chatWelcome"><img class="pixel" width="78" alt="" src="assets/3.png">
-          <h3>Chat with ${names[model.family]}</h3>
+          <h3>Chat with ${esc(modelName)}</h3>
           <p>${ollama ? "Ask a question or attach a screenshot." : "Your adapter loads when you send the first message."}</p>
           <button class="text" id="example">Try a sample question ${icon("arrow", 16)}</button></div>`
         $("example").onclick = () => {
@@ -152,7 +157,7 @@ const playground = (() => {
       function bubble(user, text) {
         const el = document.createElement("div")
         el.className = "bubble" + (user ? " mine" : "")
-        el.innerHTML = `<b>${user ? "You" : names[model.family]}</b><div class="message"></div>`
+        el.innerHTML = `<b>${user ? "You" : esc(modelName)}</b><div class="message"></div>`
         el.lastChild.textContent = text
         log.append(el)
         return el
@@ -166,14 +171,15 @@ const playground = (() => {
           <small>${result.reasoning ? "Reasoning · " : ""}Temp ${result.temperature.toFixed(1)} · ${esc(result.tokens ?? "–")} tokens${result.truncated ? " · Length limit reached" : ""}</small>
           <button class="text">${icon("notebook", 15)} Save to notebook</button></div>`)
         reply.querySelector("button").onclick = () => {
-          const prev = load("note6", "")
-          keep("note6", [prev, label(model) + " · Temp " + result.temperature.toFixed(1) + "\n" + turn.question + "\n\n" + result.answer].filter(Boolean).join("\n\n"))
+          const prev = load("noteGeneral", "")
+          keep("noteGeneral", [prev, label(model) + " · Temp " + result.temperature.toFixed(1) + "\n" + turn.question + "\n\n" + result.answer].filter(Boolean).join("\n\n"))
           toast("Saved to General notes")
         }
       }
       if (chat.pending) {
         if (!chat.pending.retry) bubble(true, chat.pending.text)
-        bubble(false, shared ? "Generating on the host PC…" : "Generating locally…").classList.add("waiting")
+        const live = bubble(false, chat.pending.stream || (shared ? "Generating on the host PC…" : "Generating locally…"))
+        if (!chat.pending.stream) live.classList.add("waiting")
       }
       log.scrollTop = log.scrollHeight
       const latest = log.lastElementChild
@@ -226,20 +232,59 @@ const playground = (() => {
       const text = retry ? last.question : question + (image ? "\nImage · " + chat.filename : "")
       syncTemperature()
       const temperature = chat.temp
-      chat.pending = { text, retry }
+      chat.pending = { text, retry, stream: "" }
       chat.error = ""
       if (!retry) chat.draft = prompt.value = ""
       draw()
       try {
-        const r = await fetch("/api/chat", {
+        const reqBody = JSON.stringify({ model: model.id, prompt: question, history,
+          image: image.split(",")[1], temperature, reasoning: !!chat.reasoning })
+        let data
+        const sr = await fetch("/api/chat/stream", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model: model.id, prompt: question, history,
-            image: image.split(",")[1], temperature, reasoning: !!chat.reasoning }),
+          body: reqBody,
         })
-        const data = await r.json()
-        if (!r.ok) throw new Error(data.error || "Chat unavailable. Please retry.")
-        if (!data.answer?.trim()) throw new Error("The model returned an empty reply. Try rephrasing the question.")
+        if (sr.ok && sr.headers.get("content-type")?.includes("text/event-stream") && sr.body) {
+          const reader = sr.body.getReader()
+          const decoder = new TextDecoder()
+          let buf = ""
+          function processFrames(text) {
+            for (const frame of text.split("\n\n")) {
+              const line = frame.split("\n").find(l => l.startsWith("data: "))
+              if (!line) continue
+              const ev = JSON.parse(line.slice(6))
+              if (ev.error) throw new Error(ev.error)
+              if (ev.delta) {
+                chat.pending.stream += ev.delta
+                const lastMsg = log.isConnected && log.lastElementChild?.querySelector(".message")
+                if (lastMsg) {
+                  log.lastElementChild.classList.remove("waiting")
+                  lastMsg.textContent = chat.pending.stream
+                  log.scrollTop = log.scrollHeight
+                }
+              }
+              if (ev.done && ev.result) data = ev.result
+            }
+          }
+          while (true) {
+            const { value, done } = await reader.read()
+            if (done) break
+            buf += decoder.decode(value, { stream: true })
+            const splitAt = buf.lastIndexOf("\n\n")
+            if (splitAt !== -1) {
+              processFrames(buf.slice(0, splitAt))
+              buf = buf.slice(splitAt + 2)
+            }
+          }
+          buf += decoder.decode()
+          if (buf.trim()) processFrames(buf)
+        } else {
+          const payload = await sr.json().catch(() => ({}))
+          if (!sr.ok) throw new Error(payload.error || "Chat unavailable. Please retry.")
+          data = payload
+        }
+        if (!data?.answer?.trim()) throw new Error("The model returned an empty reply. Try rephrasing the question.")
         const result = { temperature, ...data }
         if (retry) {
           last.index = last.replies.push(result) - 1

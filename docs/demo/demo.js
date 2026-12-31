@@ -1,6 +1,6 @@
 // The demo loads only bundled files. Training and inference stay on the local app.
 const demoRepo = "https://github.com/Kaustubhsonekar/ModelCamp"
-const demoSets = { apps: "Application security", practice: "Qwen practice", fixes: "SecureCodePairs" }
+const demoSets = { apps: "Application security", practice: "Qwen practice", fixes: "SecureCodePairs", upload: "Uploaded JSONL" }
 
 async function trainingPage({ view, top, icon, load }, initial) {
   const selected = Object.hasOwn(demoSets, initial) ? initial : "apps"
@@ -36,6 +36,10 @@ async function trainingPage({ view, top, icon, load }, initial) {
     const held = percent ? Math.max(1, Math.round(rows.length * percent / 100)) : 0
     const train = rows.length - held, steps = Math.ceil(train / batch)
     const output = field("estimate")
+    if (!rows.length) {
+      output.textContent = "Import a JSONL file or add examples in the dataset editor first."
+      return
+    }
     if (rows.some(row => !row.question.trim() || !row.answer.trim())) {
       output.textContent = "Complete each question and answer in the dataset editor first."
       return
@@ -59,7 +63,7 @@ async function trainingPage({ view, top, icon, load }, initial) {
     rows = null
     field("estimate").textContent = "Reading examples…"
     const saved = load("data." + name, null)
-    const data = saved ?? await fetch(name + ".json").then(response => response.json())
+    const data = name === "upload" ? (saved ?? []) : (saved ?? await fetch(name + ".json").then(response => response.json()))
     if (field("set").value !== name) return
     rows = data
     field("count").textContent = rows.length + (saved ? " examples · browser copy" : " examples")
@@ -86,7 +90,7 @@ async function playground({ view, top, icon, load, esc }) {
     const name = select.value
     panel.querySelector("#edit").href = "#datasets/" + name
     content.textContent = "Loading prompts…"
-    const rows = load("data." + name, null) ?? await fetch(name + ".json").then(response => response.json())
+    const rows = name === "upload" ? load("data.upload", []) : (load("data." + name, null) ?? await fetch(name + ".json").then(response => response.json()))
     if (select.value !== name) return
     const examples = rows.filter(row => row.question.trim() && row.answer.trim())
     if (!examples.length) {

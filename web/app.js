@@ -26,6 +26,7 @@
     check: "M4 12l5 5L20 6",
     copy: "M9 8h11v13H9zM15 5V3H4v13h2",
     download: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+    upload: "M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5",
     plus: "M5 12h14M12 5v14",
     image: "M3 4h18v16H3zM3 16l6-6 6 6 3-3 3 3M15 8h1v1h-1z",
     search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6",
@@ -72,6 +73,14 @@
   }
   theme(load("dark", false))
   $("#theme").onclick = () => theme(!load("dark", false))
+  if (!load("notesMigratedV2", false)) {
+    const legacyGeneral = load("note6", "")
+    if (legacyGeneral && !load("noteGeneral", "")) {
+      keep("noteGeneral", legacyGeneral)
+      localStorage.removeItem("camp.note6")
+    }
+    keep("notesMigratedV2", true)
+  }
   const finished = load("finished", []),
     last = load("last", {}),
     pad = (n) => ("0" + n).slice(-2)
@@ -82,26 +91,29 @@
     const recent = load("recent", 0)
     return finished.includes(recent) ? course.findIndex((_, i) => !finished.includes(i)) : recent
   }
-  const art = (i) => `<img class="pixel art${i}" width="74" height="74" alt="" src="assets/${i + 1}.png">`
+  const art = (i) => `<img class="pixel art${i % 6}" width="74" height="74" alt="" src="assets/${(i % 6) + 1}.png">`
+  const totalLessons = course.reduce((sum, m) => sum + m.lessons.length, 0)
+  const totalMinutes = course.reduce((sum, m) => sum + m.minutes, 0)
+  const totalDuration = `${Math.floor(totalMinutes / 60)}h ${totalMinutes % 60}m`
   function home() {
     const n = nextModule(),
       start = n < 0 ? 0 : n
     view.innerHTML = `<section class="hero"><div class="intro">
- <div class="eyebrow"><i class="bars"></i>${demo ? "Browser demo · 18 lessons" : "Interactive course"}</div>
+ <div class="eyebrow"><i class="bars"></i>${demo ? `Browser demo · ${totalLessons} lessons` : "Interactive course"}</div>
  <h1>Train your own AI</h1>
- <p>${demo ? "Explore the lessons, edit a dataset, and plan a training run. Install ModelCamp for GPU training and live chat." : "Learn how to fine-tune, customize, and evaluate local AI models with hands-on lessons and experiments."}</p>
+ <p>${demo ? "Explore the lessons, edit a dataset, and plan a training run. Install ModelCamp for GPU training and live chat." : "Learn how to fine-tune, customize, export to GGUF, and evaluate local AI models with hands-on lessons and experiments."}</p>
  <div class="actions"><a class="primary" href="${lessonURL(start, n < 0 ? 0 : undefined)}">${n < 0 ? "Review course" : Object.keys(last).length ? "Resume learning" : "Start learning"} ${icon("arrow", 20)}</a>
- ${demo ? '<a class="secondary" href="#train">Plan a run</a>' : `<span class="meta">${icon("learn")}18 lessons</span><span class="meta">${icon("time")}1h 26m</span>`}</div>
+ ${demo ? '<a class="secondary" href="#train">Plan a run</a>' : `<span class="meta">${icon("learn")}${totalLessons} lessons</span><span class="meta">${icon("time")}${totalDuration}</span>`}</div>
  </div>
  </section>
- <div class="sectiontitle"><h2>Learning path</h2><div class="progress"><div aria-hidden="true">${course.map((_, i) => `<i class="${i < finished.length ? "full" : ""}"></i>`).join("")}</div>${finished.length} of 6 complete</div></div>
+ <div class="sectiontitle"><h2>Learning path</h2><div class="progress"><div aria-hidden="true">${course.map((_, i) => `<i class="${i < finished.length ? "full" : ""}"></i>`).join("")}</div>${finished.length} of ${course.length} complete</div></div>
  <section class="grid">${course
    .map(
-     (m, i) => `<a class="card accent${i}" href="${lessonURL(i)}">
+     (m, i) => `<a class="card accent${i % 9}" href="${lessonURL(i)}">
  <div class="cardtop">${art(i)}<span class="circ">${icon(finished.includes(i) ? "check" : "arrow", 19)}</span></div>
  <div class="tag">${finished.includes(i) ? "Completed" : "Module " + pad(i + 1)}</div>
  <h3>${m.name}</h3><p>${m.desc}</p>
- <div class="row small"><span class="meta">${icon("learn", 16)}3 lessons</span><span class="meta">${icon("time", 16)}${m.minutes} min</span></div>
+ <div class="row small"><span class="meta">${icon("learn", 16)}${m.lessons.length} lessons</span><span class="meta">${icon("time", 16)}${m.minutes} min</span></div>
  </a>`,
    )
    .join("")}</section>`
@@ -211,6 +223,46 @@
         )
       case "metrics":
         return output + go("resources", "Inspect training log")
+      case "vram":
+        return (
+          '<label for="vramSize">Model size (billions of parameters)</label><select id="vramSize"><option value="1.5">1.5B (e.g. DeepSeek-R1-1.5B)</option><option value="4">4B (e.g. Qwen3.5-4B)</option><option value="7" selected>7B (e.g. Qwen2.5-Coder-7B)</option><option value="8">8B (e.g. Qwen3-8B)</option><option value="14">14B (e.g. Qwen3-14B)</option><option value="32">32B</option></select>' +
+          '<label for="vramMode">Training precision</label><select id="vramMode"><option value="nf4" selected>4-bit NF4 · QLoRA</option><option value="bf16">BF16 · LoRA</option></select>' +
+          output +
+          go("train", demo ? "Plan a run" : "Inspect HF models in Train")
+        )
+      case "hfimport":
+        return (
+          '<p>ModelCamp normalizes <code>question/answer</code>, Alpaca <code>instruction/output</code>, and ShareGPT/OpenAI <code>messages</code> into ready-to-edit rows.</p>' +
+          go(demo ? "datasets" : "datasets/huggingface", demo ? "Open Datasets" : "Import from Hugging Face")
+        )
+      case "templates":
+        return (
+          '<select id="tplFamily" aria-label="Choose model family"><option value="qwen">Qwen3 / ChatML (Instruct)</option><option value="deepseek">DeepSeek R1 (&lt;think&gt; reasoning)</option><option value="base">Raw Base checkpoint (no chat template)</option></select>' +
+          output
+        )
+      case "lrschedule":
+        return (
+          slider("lrsteps", "Total optimizer steps", 40, 10, 200, 5) +
+          '<label for="lrmode">Schedule</label><select id="lrmode"><option value="cosine" selected>Cosine + 10% linear warmup</option><option value="constant">Constant LR</option></select>' +
+          output
+        )
+      case "tokenweight":
+        return (
+          slider("longtoks", "Long code answer length (tokens)", 250, 20, 600, 10) +
+          output
+        )
+      case "quant":
+        return (
+          '<select id="quantFmt" aria-label="Choose GGUF quantization"><option value="q4_k_m" selected>Q4_K_M (Recommended 4-bit)</option><option value="q5_k_m">Q5_K_M (Higher fidelity 5-bit)</option><option value="q8_0">Q8_0 (Near-lossless 8-bit)</option><option value="f16">F16 (Full 16-bit)</option></select>' +
+          output
+        )
+      case "exportcmd":
+        return (
+          cmd(py + '-m engine.export_gguf <run-id> --ollama-name modelcamp-coder:latest --quant q4_k_m') +
+          go("train", "Open Train monitor")
+        )
+      case "playgroundlink":
+        return go("playground", "Open Playground") + notes
       default:
         return cmd(commands[key])
     }
@@ -276,6 +328,54 @@
       }
       if (key === "score")
         host.innerHTML = value($$(".exercise input:checked").length + " / 3", "criteria met")
+      if (key === "vram") {
+        const b = Number($("#vramSize").value), mode = $("#vramMode").value
+        const download = (b * 2.1).toFixed(1)
+        const vram = mode === "nf4" ? (download * 0.35 + 1.8) : (download * 1.25 + 1.5)
+        const fit = vram <= 10.5 ? "Fits a 12 GB RTX 3060 comfortably." : vram <= 12.2 ? "Tight fit on 12 GB—keep context at 512–1,024 tokens." : "Exceeds 12 GB VRAM—switch to 4-bit NF4 or a smaller model."
+        host.innerHTML = `<div class="stats">${value("~" + download + " GB", "HF download")}${value("~" + vram.toFixed(1) + " GB", mode.toUpperCase() + " VRAM")}</div><p>${fit}</p>`
+      }
+      if (key === "templates") {
+        const m = $("#tplFamily").value
+        const sampleText =
+          m === "qwen"
+            ? "<|im_start|>user\nReverse a list in Python.<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\nUse items[::-1]."
+            : m === "deepseek"
+              ? "<｜User｜>Reverse a list in Python.<｜Assistant｜><think>\nSlice with step -1.\n</think>\n\nUse items[::-1]."
+              : "### Instruction:\nReverse a list in Python.\n\n### Response:\nUse items[::-1]."
+        host.innerHTML = `<div class="code"><div><span>Formatted sequence (${esc(m)})</span></div><pre><code>${esc(sampleText)}</code></pre></div>`
+      }
+      if (key === "lrschedule") {
+        const steps = v("lrsteps"), mode = $("#lrmode").value
+        const warmup = Math.max(1, Math.round(steps * 0.1))
+        const pts = []
+        for (let s = 0; s < steps; s++) {
+          let mult = 1
+          if (mode === "cosine") {
+            if (s < warmup) mult = (s + 1) / warmup
+            else mult = Math.max(0.05, 0.5 * (1 + Math.cos(Math.PI * (s - warmup) / Math.max(1, steps - warmup))))
+          }
+          const px = 24 + (s * 400) / Math.max(1, steps - 1)
+          const py = 128 - mult * 100
+          pts.push(`${px.toFixed(1)},${py.toFixed(1)}`)
+        }
+        host.innerHTML = `<svg class="plot" viewBox="0 0 450 155" aria-label="Learning rate schedule"><path d="M24 22V128H428" fill="none" stroke="currentColor"/><polyline points="${pts.join(" ")}" fill="none" stroke="#079e89" stroke-width="3" stroke-linejoin="round"/><text x="24" y="146">Step 1</text><text x="385" y="146">Step ${steps}</text><text x="4" y="30">1.0×</text><text x="4" y="130">0×</text></svg><p>${mode === "cosine" ? `Linear warmup over the first ${warmup} step${warmup === 1 ? "" : "s"}, then smooth cosine decay down to 5% of peak LR.` : "Constant peak LR from step 1 to the final step."}</p>`
+      }
+      if (key === "tokenweight") {
+        const shortToks = 10, longToks = v("longtoks")
+        const ratio = (longToks / shortToks).toFixed(1)
+        const total = shortToks + longToks
+        host.innerHTML = `<div class="stats">${value(ratio + "×", "short-token bias (row mean)")}${value("1.0×", "token-weighted balance")}</div><p>In a 2-row step (${shortToks} tokens vs. ${longToks} tokens), equal row averaging weights each short-answer token ${ratio}× heavier. Token-weighted accumulation gives ${((shortToks / total) * 100).toFixed(1)}% weight to the short row and ${((longToks / total) * 100).toFixed(1)}% to the long code row.</p>`
+      }
+      if (key === "quant") {
+        const info = {
+          q4_k_m: ["~4.5 GB", "Fastest (~2×–4× vs PyTorch)", "Best everyday balance of speed, VRAM, and coding quality on 12 GB GPUs."],
+          q5_k_m: ["~5.4 GB", "Very fast", "Slightly higher precision on subtle code/math tokens for ~1 GB more VRAM."],
+          q8_0: ["~7.8 GB", "Fast", "Near-lossless quality compared to FP16 when you have extra VRAM headroom."],
+          f16: ["~15.0 GB", "Heaviest", "Unquantized 16-bit weights—exceeds a 12 GB GPU for 7B+ models."],
+        }[$("#quantFmt").value]
+        host.innerHTML = `<div class="stats">${value(info[0], "Est. 7B size")}${value(info[1], "Speed profile")}</div><p>${info[2]}</p>`
+      }
     }
     if (key === "metrics") {
       fetch(demo ? "metrics.json" : "/api/metrics")
@@ -309,14 +409,14 @@
     keep("recent", i)
     const [title, heading, a, b, c, key] = m.lessons[j] || [],
       [question, answers, correct, why] = m.quiz
-    const target = i < 5 ? lessonURL(i + 1, 0) : "#learn"
+    const target = i < course.length - 1 ? lessonURL(i + 1, 0) : "#learn"
     view.innerHTML = `<a class="back" href="#learn">${icon("back", 16)} Learning path</a><div class="columns">
- <aside class="panel side accent${i}"><div class="tag">Module ${pad(i + 1)}</div><h3>${m.name}</h3>
+ <aside class="panel side accent${i % 9}"><div class="tag">Module ${pad(i + 1)}</div><h3>${m.name}</h3>
  ${[...m.lessons.map((l) => l[0]), "Knowledge check"].map((s, n) => `<a class="item ${j === n ? "current" : ""}" href="${lessonURL(i, n)}"><b>${n + 1}</b>${s}</a>`).join("")}
  <a class="back" href="#notebook/${i + 1}">${icon("notebook")} Module notes</a></aside>
- <article class="panel lesson accent${i}"><div class="tag">${j < 3 ? "Lesson " + (j + 1) + " / 3" : "Knowledge check"}</div>
+ <article class="panel lesson accent${i % 9}"><div class="tag">${j < 3 ? "Lesson " + (j + 1) + " / 3" : "Knowledge check"}</div>
  ${j === 3 ? `<h2>${question}</h2>${answers.map((ans, k) => `<button class="option quiz" data-k="${k}"><b>${String.fromCharCode(65 + k)}</b> ${ans}</button>`).join("")}<div class="feedback" role="status"></div>` : `<h2>${heading}</h2><p>${a}</p><p>${b}</p><div class="exercise"><h3>Try it yourself</h3><p>${c}</p>${widget(key, i)}</div>`}
- <div class="footnav"><a class="back" href="${j ? lessonURL(i, j - 1) : "#learn"}">${icon("back", 16)} Back</a><a class="primary" id="next" href="${j < 3 ? lessonURL(i, j + 1) : target}" ${j === 3 && !finished.includes(i) ? "hidden" : ""}>${j < 2 ? "Next lesson" : j === 2 ? "Take quiz" : i < 5 ? "Next module" : "Back to course"} ${icon("arrow")}</a></div></article></div>`
+ <div class="footnav"><a class="back" href="${j ? lessonURL(i, j - 1) : "#learn"}">${icon("back", 16)} Back</a><a class="primary" id="next" href="${j < 3 ? lessonURL(i, j + 1) : target}" ${j === 3 && !finished.includes(i) ? "hidden" : ""}>${j < 2 ? "Next lesson" : j === 2 ? "Take quiz" : i < course.length - 1 ? "Next module" : "Back to course"} ${icon("arrow")}</a></div></article></div>`
     if (j !== 3) bindWidget(key)
     $$(".quiz").forEach(
       (button) =>
@@ -331,7 +431,7 @@
             if (!finished.includes(i)) {
               finished.push(i)
               keep("finished", finished)
-              toast(finished.length === 6 ? "All six modules complete!" : "Module complete!")
+              toast(finished.length === course.length ? "All modules complete!" : "Module complete!")
             }
             $("#next").hidden = false
           }
@@ -339,7 +439,13 @@
     )
   }
   function notebook(i) {
-    i = course[i] ? i : 6
+    const isMod = Number.isInteger(i) && Boolean(course[i])
+    const activeKey = isMod ? "note" + i : "noteGeneral"
+    const items = [
+      { key: "noteGeneral", href: "#notebook", label: "General notes", active: !isMod },
+      ...course.map((m, idx) => ({ key: "note" + idx, href: "#notebook/" + (idx + 1), label: m.name, active: isMod && idx === i })),
+    ]
+    const readNote = (k) => load(k, "")
     view.innerHTML =
       top(
         "Your workspace",
@@ -347,18 +453,16 @@
         "Notes save in this browser as you type.",
         `<button class="secondary" id="export">${icon("download")} Export notes</button>`,
       ) +
-      `<div class="columns"><aside class="panel side">${[6, 0, 1, 2, 3, 4, 5].map((n) => `<a class="item ${n === i ? "current" : ""}" href="#notebook/${n + 1}">${n === 6 ? "General notes" : course[n].name}</a>`).join("")}</aside><section class="panel form"><h2>${course[i]?.name || "General notes"}</h2><textarea id="note" aria-label="Your notes" placeholder="Write your observations, prompts, and questions here…"></textarea><div class="between"><small id="saved">Stored on this device</small>${i < 6 ? go(lessonURL(i).slice(1), "Back to module") : go("learn", "Back to course")}</div></section></div>`
-    $("#note").value = load("note" + i, "")
+      `<div class="columns"><aside class="panel side">${items.map((item) => `<a class="item ${item.active ? "current" : ""}" href="${item.href}">${item.label}</a>`).join("")}</aside><section class="panel form"><h2>${isMod ? course[i].name : "General notes"}</h2><textarea id="note" aria-label="Your notes" placeholder="Write your observations, prompts, and questions here…"></textarea><div class="between"><small id="saved">Stored on this device</small>${isMod ? go(lessonURL(i).slice(1), "Back to module") : go("learn", "Back to course")}</div></section></div>`
+    $("#note").value = readNote(activeKey)
     $("#note").oninput = (e) => {
-      keep("note" + i, e.target.value)
+      keep(activeKey, e.target.value)
       $("#saved").textContent = "Saved · " + e.target.value.length + " characters"
     }
     $("#export").onclick = () =>
       download(
         "modelcamp-notes.md",
-        [6, 0, 1, 2, 3, 4, 5]
-          .map((n) => "## " + (course[n]?.name || "General notes") + "\n\n" + load("note" + n, ""))
-          .join("\n\n"),
+        items.map((item) => "## " + item.label + "\n\n" + readNote(item.key)).join("\n\n"),
       )
   }
   function download(name, content) {
@@ -369,29 +473,239 @@
     setTimeout(() => URL.revokeObjectURL(el.href), 1000)
   }
   async function datasets(name) {
-    const libs = { practice: "Qwen practice", apps: "Application security", fixes: "SecureCodePairs" }
+    const libs = demo
+      ? { practice: "Qwen practice", apps: "Application security", fixes: "SecureCodePairs", upload: "Uploaded JSONL" }
+      : {
+          practice: "Qwen practice",
+          apps: "Application security",
+          fixes: "SecureCodePairs",
+          upload: "Uploaded JSONL",
+          huggingface: "Hugging Face dataset",
+        }
     if (!Object.hasOwn(libs, name)) name = "practice"
+    const isHf = name === "huggingface"
+    const isUpload = name === "upload"
+    const isCustom = isHf || isUpload
     view.innerHTML =
-      top("Training data", "Datasets", demo ? "Edit examples in your browser, plan a run, or export JSONL for local training." : "Train directly on your browser copy or export it as JSONL.") +
-      '<div id="editor">Opening dataset…</div>'
-    const host = $("#editor"),
-      src = await fetch(demo ? name + ".json" : "/api/data/" + name).then((r) => r.json())
+      top(
+        "Training data",
+        "Datasets",
+        demo
+          ? "Edit examples in your browser, import a JSONL file, plan a run, or export JSONL."
+          : "Edit built-in data, import a JSONL or Hugging Face dataset, or export JSONL for local training.",
+      ) + '<div id="editor">Opening dataset…</div>'
+    const host = $("#editor")
+    const src = isCustom ? [] : await fetch(demo ? name + ".json" : "/api/data/" + name).then((r) => r.json())
     if (!host.isConnected) return
     let rows = load("data." + name, src),
       i = 0
+    const savedRepo = load("data.huggingface.repo", "teknium/OpenHermes-2.5")
+    let importMode = isHf ? "huggingface" : "upload"
+    let importOpen = isCustom && !rows.length
+
+    function parseJsonlText(text) {
+      const parsed = []
+      const lines = text.split(/\r?\n/)
+      for (let n = 0; n < lines.length; n++) {
+        const line = lines[n].trim()
+        if (!line) continue
+        let obj
+        try {
+          obj = JSON.parse(line)
+        } catch {
+          throw Error("Invalid JSON on line " + (n + 1) + ".")
+        }
+        if (!obj || Array.isArray(obj) || typeof obj !== "object")
+          throw Error("Line " + (n + 1) + " must be a JSON object.")
+        let q = obj.question ?? obj.instruction ?? obj.prompt ?? obj.query ?? obj.user
+        let a = obj.answer ?? obj.output ?? obj.response ?? obj.completion ?? obj.assistant ?? obj.chosen
+        if (typeof obj.instruction === "string" && typeof obj.input === "string" && obj.input.trim() && q === obj.instruction) {
+          q = obj.instruction.trim() + "\n\n" + obj.input.trim()
+        }
+        if ((!q || !a) && Array.isArray(obj.conversations || obj.messages)) {
+          const conv = obj.conversations || obj.messages
+          let u, asst
+          for (const turn of conv) {
+            const role = String(turn?.from || turn?.role || "").toLowerCase()
+            const val = typeof turn?.value === "string" ? turn.value : turn?.content
+            if (typeof val !== "string" || !val.trim()) continue
+            if ((role === "human" || role === "user") && !u) u = val.trim()
+            else if ((role === "gpt" || role === "assistant" || role === "model") && u) {
+              asst = val.trim()
+              break
+            }
+          }
+          if (u && asst) { q = u; a = asst }
+        }
+        if (typeof q !== "string" || !q.trim() || typeof a !== "string" || !a.trim())
+          throw Error("Line " + (n + 1) + " needs nonempty question and answer fields.")
+        const record = { question: q.trim(), answer: a.trim() }
+        if (typeof obj.explanation === "string" && obj.explanation.trim()) record.explanation = obj.explanation.trim()
+        if (typeof obj.image === "string" && obj.image.trim()) record.image = obj.image.trim()
+        parsed.push(record)
+      }
+      if (!parsed.length) throw Error("The JSONL file has no examples.")
+      if (parsed.length > 10000) throw Error("Import up to 10,000 rows per dataset.")
+      return parsed
+    }
+
+    const importPanel = `<div class="panel hf-box" id="importPanel" ${importOpen ? "" : "hidden"} style="margin-bottom:18px">
+      <div class="between" style="flex-wrap:wrap;gap:10px">
+        <div class="import-tabs" role="tablist" aria-label="Import source">
+          <button type="button" class="import-tab" data-mode="upload" role="tab">${icon("upload", 15)} Upload JSONL</button>
+          ${demo ? "" : `<button type="button" class="import-tab" data-mode="huggingface" role="tab">${icon("datasets", 15)} Import from Hugging Face</button>`}
+        </div>
+        <button type="button" class="text" id="closeImport">${icon("close", 15)} Close</button>
+      </div>
+      <div id="importUploadPane">
+        <div class="hf-row">
+          <input id="jsonlFile" type="file" accept=".jsonl,.ndjson,.txt" aria-label="Choose JSONL file">
+          <button type="button" id="jsonlImportBtn" class="primary">Import JSONL</button>
+        </div>
+        <small>Accepts JSONL with <code>question</code>/<code>answer</code>, <code>instruction</code>/<code>output</code>, or ShareGPT/chat <code>messages</code> (up to 10,000 rows).</small>
+      </div>
+      ${
+        demo
+          ? ""
+          : `<div id="importHfPane" hidden>
+        <div class="hf-row">
+          <input id="hfDataRepo" type="text" value="${esc(savedRepo)}" placeholder="owner/dataset (e.g. cognitivecomputations/dolphin)" maxlength="120" aria-label="Hugging Face dataset repo">
+          <select id="hfDataLimit" aria-label="Sample rows"><option value="100">100 rows</option><option value="500" selected>500 rows</option><option value="1000">1,000 rows</option><option value="2000">2,000 rows</option></select>
+          <button type="button" id="hfDataLoad" class="primary">Fetch sample</button>
+        </div>
+        <small>Quick picks: <button type="button" class="text hf-pick" data-repo="cognitivecomputations/dolphin">dolphin</button> · <button type="button" class="text hf-pick" data-repo="teknium/OpenHermes-2.5">OpenHermes-2.5</button> · <button type="button" class="text hf-pick" data-repo="m-a-p/CodeFeedback-Filtered-Instruction">CodeFeedback</button> · <button type="button" class="text hf-pick" data-repo="bespokelabs/Bespoke-Stratos-17k">Bespoke-Stratos</button></small>
+      </div>`
+      }
+      <label class="import-append"><input type="checkbox" id="importAppend"><span>Append to current dataset (<b>${esc(libs[name])}</b>) instead of switching to Imported dataset</span></label>
+      <div id="importError" class="danger" role="alert"></div>
+    </div>`
+
     host.innerHTML = `<div class="datasetbar"><select id="dataset" aria-label="Dataset">${Object.entries(libs)
       .map(([k, v]) => `<option value="${k}" ${k === name ? "selected" : ""}>${v}</option>`)
       .join(
         "",
-      )}</select><span id="count"></span><button class="secondary" id="add">${icon("plus")} Add example</button><button class="secondary" id="export">${icon("download")} Export JSONL</button><a class="primary" href="#train/${name}">${icon("train")} ${demo ? "Plan a run" : "Train on this data"}</a></div><div class="columns"><div class="panel list"><input type="search" placeholder="Search examples" id="search" aria-label="Search examples"><div id="results"></div></div><div class="panel form" id="editing"></div></div>`
+      )}</select><span id="count"></span><button class="secondary" id="importToggle">${icon("upload", 17)} Import dataset</button><button class="secondary" id="add">${icon("plus")} Add example</button><button class="secondary" id="export">${icon("download")} Export JSONL</button><a class="primary" href="#train/${name}">${icon("train")} ${demo ? "Plan a run" : "Train on this data"}</a></div>${importPanel}<div class="columns"><div class="panel list"><input type="search" placeholder="Search examples" id="search" aria-label="Search examples"><div id="results"></div></div><div class="panel form" id="editing"></div></div>`
+
+    const countSuffix = () => {
+      if (!rows.length) return ""
+      if (isHf && load("data.huggingface.repo", "")) return " · " + load("data.huggingface.repo", "")
+      if (isUpload && load("data.upload.name", "")) return " · " + load("data.upload.name", "")
+      return ""
+    }
     const save = () => {
       keep("data." + name, rows)
-      $("#count").textContent = rows.length + " examples"
+      $("#count").textContent = rows.length + " examples" + countSuffix()
     }
     $("#dataset").onchange = (e) => (location.hash = "datasets/" + e.target.value)
+
+    function syncImportMode() {
+      $$(".import-tab").forEach((btn) => {
+        const active = btn.dataset.mode === importMode
+        btn.classList.toggle("active", active)
+        btn.setAttribute("aria-selected", String(active))
+      })
+      $("#importUploadPane").hidden = importMode !== "upload"
+      if ($("#importHfPane")) $("#importHfPane").hidden = importMode !== "huggingface"
+      $("#importError").textContent = ""
+    }
+    syncImportMode()
+
+    $("#importToggle").onclick = () => {
+      const panelEl = $("#importPanel")
+      panelEl.hidden = !panelEl.hidden
+      if (!panelEl.hidden) syncImportMode()
+    }
+    $("#closeImport").onclick = () => {
+      $("#importPanel").hidden = true
+    }
+    $$(".import-tab").forEach((btn) => {
+      btn.onclick = () => {
+        importMode = btn.dataset.mode
+        syncImportMode()
+      }
+    })
+
+    function commitImported(importedRows, targetKey, metaKey, metaVal, labelText) {
+      const append = $("#importAppend").checked
+      if (append) {
+        if (rows.length + importedRows.length > 10000) throw Error("Total dataset cannot exceed 10,000 rows.")
+        rows = [...importedRows, ...rows]
+        i = 0
+        save()
+        $("#importPanel").hidden = true
+        render()
+        toast("Appended " + importedRows.length + " rows from " + labelText)
+        return
+      }
+      keep("data." + targetKey, importedRows)
+      if (metaKey) keep(metaKey, metaVal)
+      if (name === targetKey) {
+        rows = importedRows
+        i = 0
+        save()
+        $("#importPanel").hidden = true
+        render()
+        toast("Loaded " + importedRows.length + " rows from " + labelText)
+      } else {
+        toast("Loaded " + importedRows.length + " rows from " + labelText)
+        location.hash = "datasets/" + targetKey
+      }
+    }
+
+    $("#jsonlImportBtn").onclick = async () => {
+      const file = $("#jsonlFile").files[0]
+      $("#importError").textContent = ""
+      if (!file) {
+        $("#importError").textContent = "Choose a JSONL file first."
+        return
+      }
+      if (file.size > 24 * 1024 * 1024) {
+        $("#importError").textContent = "Upload up to 24 MB of JSONL."
+        return
+      }
+      try {
+        const parsed = parseJsonlText(await file.text())
+        commitImported(parsed, "upload", "data.upload.name", file.name, file.name)
+      } catch (err) {
+        $("#importError").textContent = err.message
+      }
+    }
+
+    if (!demo) {
+      $$(".hf-pick").forEach((btn) => {
+        btn.onclick = () => {
+          $("#hfDataRepo").value = btn.dataset.repo
+        }
+      })
+      $("#hfDataLoad").onclick = async () => {
+        const repo = $("#hfDataRepo").value.trim()
+        const limit = Number($("#hfDataLimit").value)
+        if (!repo) {
+          $("#importError").textContent = "Enter a Hugging Face dataset ID."
+          return
+        }
+        $("#importError").textContent = ""
+        $("#hfDataLoad").disabled = true
+        $("#hfDataLoad").textContent = "Fetching…"
+        try {
+          const r = await fetch("/api/hf/dataset/import?repo=" + encodeURIComponent(repo) + "&limit=" + limit)
+          const data = await r.json()
+          if (!r.ok) throw Error(data.error || "Could not import Hugging Face dataset.")
+          commitImported(data.rows, "huggingface", "data.huggingface.repo", data.dataset, data.dataset)
+        } catch (err) {
+          $("#importError").textContent = err.message
+        } finally {
+          if ($("#hfDataLoad")) {
+            $("#hfDataLoad").disabled = false
+            $("#hfDataLoad").textContent = "Fetch sample"
+          }
+        }
+      }
+    }
+
     function list() {
       const query = $("#search").value.toLowerCase()
-      $("#count").textContent = rows.length + " examples"
+      $("#count").textContent = rows.length + " examples" + countSuffix()
       $("#results").innerHTML =
         rows
           .map((r, n) =>
@@ -399,7 +713,7 @@
               ? `<button class="item ${i === n ? "current" : ""}" data-n="${n}"><b>${pad(n + 1)}</b><span>${esc(r.question || "New example")}</span></button>`
               : "",
           )
-          .join("") || "<p>No matches.</p>"
+          .join("") || (isCustom && !rows.length ? "<p>Use Import dataset above to upload a JSONL file or fetch from Hugging Face.</p>" : "<p>No matches.</p>")
       $$("#results button").forEach(
         (b) =>
           (b.onclick = () => {
@@ -410,10 +724,14 @@
     }
     function render() {
       list()
+      if (!rows.length) {
+        $("#editing").innerHTML = "<p>No examples loaded yet. Click <b>Import dataset</b> above to upload a JSONL file or import from Hugging Face, or click <b>Add example</b>.</p>"
+        return
+      }
       const row = rows[i],
         keys = ["question", "answer", ...("explanation" in row ? ["explanation"] : []), "image"]
       $("#editing").innerHTML =
-        `<div class="between"><b>Example ${i + 1}</b><small id="saved">Browser copy</small></div>${keys.map((k) => `<label>${k === "image" ? "Image path (optional)" : k === "explanation" ? "Explanation (DeepSeek only)" : k === "question" ? "Question" : "Answer"}${k === "image" ? `<input data-field="image" placeholder="samples/banner.png" value="${esc(row.image)}">` : `<textarea data-field="${k}" rows="${k === "answer" ? 6 : 3}">${esc(row[k])}</textarea>`}</label>`).join("")}<div class="between"><button class="text" id="reset">Restore dataset</button><button class="text danger" id="remove" ${rows.length === 1 ? "disabled" : ""}>Delete example</button></div>`
+        `<div class="between"><b>Example ${i + 1}</b><small id="saved">Browser copy</small></div>${keys.map((k) => `<label>${k === "image" ? "Image path (optional)" : k === "explanation" ? "Explanation (DeepSeek only)" : k === "question" ? "Question" : "Answer"}${k === "image" ? `<input data-field="image" placeholder="samples/banner.png" value="${esc(row.image)}">` : `<textarea data-field="${k}" rows="${k === "answer" ? 6 : 3}">${esc(row[k])}</textarea>`}</label>`).join("")}<div class="between"><button class="text" id="reset">${isCustom ? "Clear imported rows" : "Restore dataset"}</button><button class="text danger" id="remove" ${rows.length === 1 ? "disabled" : ""}>Delete example</button></div>`
       $$("[data-field]").forEach(
         (el) =>
           (el.oninput = () => {
@@ -434,15 +752,16 @@
         }
       }
       $("#reset").onclick = () => {
-        if (confirm("Discard edits to this dataset and reload the original?")) {
+        if (confirm(isCustom ? "Clear imported rows from this browser?" : "Discard edits to this dataset and reload the original?")) {
           localStorage.removeItem("camp.data." + name)
+          if (isUpload) localStorage.removeItem("camp.data.upload.name")
           datasets(name)
         }
       }
     }
     $("#search").oninput = list
     $("#add").onclick = () => {
-      rows.unshift({ question: "", answer: "", ...(name === "practice" ? {} : { explanation: "" }) })
+      rows.unshift({ question: "", answer: "", ...(name === "practice" || isCustom ? {} : { explanation: "" }) })
       i = 0
       $("#search").value = ""
       save()
@@ -450,6 +769,10 @@
       $("[data-field=question]").focus()
     }
     $("#export").onclick = () => {
+      if (!rows.length) {
+        toast("Import or add at least one example first.")
+        return
+      }
       const bad = rows.findIndex((r) => !r.question.trim() || !r.answer.trim())
       if (bad !== -1) {
         i = bad
@@ -475,7 +798,9 @@
   function resources() {
     if (demo) {
       const files = { "Windows setup": "README.md#quick-start-on-windows", "Qwen vision guide": "docs/QWEN-LAB.md",
-        "Qwen trainer": "qwen_lab.py", "DeepSeek trainer": "r1.py", "Qwen configuration": "configs/qwen-abliteration.toml",
+        "Model catalog & HF Hub": "engine/model_catalog.py", "Advanced LoRA trainer": "engine/advanced_train.py",
+        "GGUF / Ollama exporter": "engine/export_gguf.py", "Qwen trainer": "qwen_lab.py",
+        "DeepSeek trainer": "r1.py", "Qwen configuration": "configs/qwen-abliteration.toml",
         "Recorded training metrics": "datasets/metrics" }
       view.innerHTML = top("Browser demo", "Project files", "Read the source on GitHub and install ModelCamp to run the exercises locally.") +
         `<section class="panel form links">${Object.entries(files).map(([label, path]) =>
@@ -490,6 +815,9 @@
       ) +
       `<section class="panel form links">${Object.entries({
         guide: "QWEN-LAB.md",
+        catalog: "Model catalog · engine/model_catalog.py",
+        trainer: "Advanced trainer · engine/advanced_train.py",
+        export: "GGUF exporter · engine/export_gguf.py",
         lab: "Qwen trainer · qwen_lab.py",
         deepseek: "DeepSeek trainer · r1.py",
         config: "Heretic · qwen-abliteration.toml",

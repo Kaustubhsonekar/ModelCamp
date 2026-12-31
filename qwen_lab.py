@@ -63,7 +63,7 @@ def examples(path):
     return rows
 
 
-def load_model():
+def load_model(offline=False):
     if not torch.cuda.is_available() or not torch.cuda.is_bf16_supported():
         raise SystemExit("This lab requires a CUDA GPU with BF16 support.")
     quant = BitsAndBytesConfig(
@@ -73,7 +73,7 @@ def load_model():
     )
     return AutoModelForImageTextToText.from_pretrained(
         BASE, revision=REVISION, dtype=torch.bfloat16, device_map={"": 0},
-        quantization_config=quant,
+        quantization_config=quant, local_files_only=offline,
     )
 
 
